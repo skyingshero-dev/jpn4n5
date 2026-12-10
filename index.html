@@ -1,0 +1,2884 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日語手帳｜JLPT N5・N4 單字與動詞分類特訓</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Identity Services (for Google Drive OAuth 2.0) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- Google Fonts: Noto Sans TC & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Noto Sans JP"', 'sans-serif'],
+            jp: ['"Noto Sans JP"', '"Noto Sans TC"', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF8F5',
+            ink: '#2D2A26',
+            muted: '#78716C',
+            line: '#E8E3DC',
+            accent: '#4F5D75',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #2D2A26;
+      font-family: 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Subtle Japanese stationery dot grid background */
+    .stationery-bg {
+      background-color: #FAF8F5;
+      background-image: radial-gradient(#E5DFD5 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    /* 3D Flip Card Mechanics */
+    .card-perspective {
+      perspective: 1200px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Custom smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D6CFC5;
+      border-radius: 999px;
+    }
+
+    /* Toast animation */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: fadeSlideUp 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="stationery-bg min-h-screen flex flex-col pb-20 md:pb-8">
+
+  <!-- Top Header & Desktop Navigation -->
+  <header class="sticky top-0 z-30 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-line">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#2D2A26] text-[#FAF8F5] flex items-center justify-center font-jp font-bold text-lg shadow-sm">
+          語
+        </div>
+        <div>
+          <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">日語手帳</h1>
+          <p class="text-[11px] text-muted leading-none mt-0.5">JLPT N5・N4 單字與動詞分類</p>
+        </div>
+      </div>
+
+      <!-- Desktop Tabs -->
+      <nav class="hidden md:flex items-center gap-1 bg-white/80 p-1 rounded-2xl border border-line shadow-sm" aria-label="主要導覽">
+        <button data-tab="flashcards" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <span>🗂️</span><span>單字卡</span>
+        </button>
+        <button data-tab="verbs" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <span>⚡</span><span>動詞分類特訓</span>
+        </button>
+        <button data-tab="quiz" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <span>📝</span><span>單字測驗</span>
+        </button>
+        <button data-tab="wordlist" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5">
+          <span>📚</span><span>總覽 &amp; 進度</span>
+        </button>
+      </nav>
+
+      <!-- Quick Progress Pill -->
+      <div class="flex items-center gap-2">
+        <button id="sync-status-pill" type="button" class="text-[11px] font-medium bg-white hover:bg-stone-50 border border-line px-2.5 py-1.5 rounded-full text-muted shadow-sm flex items-center gap-1.5 transition cursor-pointer" title="點擊設定 Google 雲端硬碟同步">
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span id="sync-status-text" class="hidden sm:inline">連接 Google 雲端硬碟</span>
+        </button>
+        <div id="header-progress-pill" class="text-xs font-medium bg-white border border-line px-3 py-1.5 rounded-full text-muted shadow-sm">
+          已熟記 <span id="header-mastered-count" class="text-ink font-bold">0</span>/<span id="header-total-count">0</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-7">
+
+    <!-- ==================== TAB 1: FLASHCARDS ==================== -->
+    <section id="tab-flashcards" class="tab-section space-y-5">
+      <!-- Filter Controls -->
+      <div class="bg-white rounded-2xl border border-line p-4 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Level Filter -->
+            <select id="fc-filter-level" class="text-sm bg-[#FAF8F5] border border-line rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="all">級別：全部 (N5+N4)</option>
+              <option value="N5">級別：N5</option>
+              <option value="N4">級別：N4</option>
+            </select>
+            <!-- POS Filter -->
+            <select id="fc-filter-pos" class="text-sm bg-[#FAF8F5] border border-line rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="all">詞性：全部</option>
+              <option value="動詞">詞性：動詞</option>
+              <option value="い形容詞">詞性：い形容詞</option>
+              <option value="な形容詞">詞性：な形容詞</option>
+              <option value="名詞">詞性：名詞</option>
+              <option value="副詞與其他">詞性：副詞與其他</option>
+            </select>
+            <!-- Verb Type Filter -->
+            <select id="fc-filter-vgroup" class="text-sm bg-[#FAF8F5] border border-line rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="all">動詞分類：全部</option>
+              <option value="五段">五段動詞</option>
+              <option value="tricky">⚠️ 易混淆五段</option>
+              <option value="一段">一段動詞</option>
+              <option value="サ變">サ變動詞</option>
+              <option value="カ變">カ變動詞</option>
+            </select>
+            <!-- Status Filter -->
+            <select id="fc-filter-status" class="text-sm bg-[#FAF8F5] border border-line rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="all">狀態：全部</option>
+              <option value="unmastered">狀態：未熟記</option>
+              <option value="mastered">狀態：已熟記</option>
+              <option value="bookmarked">狀態：已收藏 ★</option>
+            </select>
+          </div>
+
+          <!-- Right toggles -->
+          <div class="flex items-center gap-2">
+            <button id="fc-toggle-kana" type="button" class="text-xs sm:text-sm px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] hover:bg-stone-100 transition flex items-center gap-1.5 font-medium">
+              <span id="fc-kana-icon">👁️</span>
+              <span id="fc-kana-label">顯示假名</span>
+            </button>
+            <button id="fc-shuffle-btn" type="button" title="隨機洗牌" class="text-xs sm:text-sm px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] hover:bg-stone-100 transition font-medium">
+              🔀 洗牌
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="fc-empty-state" class="hidden bg-white rounded-3xl border border-line p-10 text-center shadow-sm">
+        <div class="text-4xl mb-3">🍃</div>
+        <h3 class="font-bold text-lg text-ink">沒有符合條件的單字卡</h3>
+        <p class="text-sm text-muted mt-1">請試著切換級別、詞性或狀態篩選條件。</p>
+        <button id="fc-reset-filters" class="mt-4 px-5 py-2.5 rounded-xl bg-ink text-white text-sm font-medium hover:opacity-90 transition">重設篩選</button>
+      </div>
+
+      <!-- Flashcard Stage -->
+      <div id="fc-stage" class="space-y-4">
+        <div class="flex items-center justify-between text-xs text-muted px-1">
+          <span id="fc-counter" class="font-medium">第 1 / 10 張</span>
+          <span class="hidden sm:inline">快捷鍵：<kbd class="px-1.5 py-0.5 bg-white border border-line rounded text-[11px]">Space</kbd> 翻面 · <kbd class="px-1.5 py-0.5 bg-white border border-line rounded text-[11px]">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-line rounded text-[11px]">→</kbd> 切換</span>
+        </div>
+
+        <!-- 3D Card -->
+        <div class="card-perspective max-w-2xl mx-auto">
+          <div id="fc-card-inner" class="card-inner cursor-pointer min-h-[370px] sm:min-h-[400px]">
+            <!-- FRONT FACE -->
+            <div class="card-face absolute inset-0 bg-white rounded-3xl border border-line shadow-md p-6 sm:p-8 flex flex-col justify-between">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="fc-front-level" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-100 text-stone-700 border border-stone-200">N5</span>
+                  <span id="fc-front-pos" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-[#FAF8F5] text-muted border border-line">動詞</span>
+                  <span id="fc-front-mastered-badge" class="hidden px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">✓ 已熟記</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button id="fc-front-speak" type="button" aria-label="播放發音" class="w-10 h-10 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 border border-line flex items-center justify-center text-ink transition">
+                    🔊
+                  </button>
+                  <button id="fc-front-bookmark" type="button" aria-label="收藏單字" class="w-10 h-10 rounded-xl bg-[#FAF8F5] hover:bg-amber-50 border border-line flex items-center justify-center text-lg transition">
+                    ☆
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-center my-auto py-6">
+                <p id="fc-front-kana" class="font-jp text-base sm:text-lg text-muted mb-2 min-h-[1.75rem]"></p>
+                <h2 id="fc-front-kanji" class="font-jp text-4xl sm:text-5xl font-bold tracking-wide text-ink"></h2>
+              </div>
+
+              <div class="text-center text-xs text-muted flex items-center justify-center gap-1.5 pt-2 border-t border-line/60">
+                <span>👆 點擊卡片翻看中文解釋、動詞分類與例句</span>
+              </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="card-face card-back absolute inset-0 bg-white rounded-3xl border border-line shadow-md p-5 sm:p-7 flex flex-col justify-between overflow-y-auto">
+              <div>
+                <div class="flex items-start justify-between gap-2 pb-3 border-b border-line/70">
+                  <div>
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                      <span id="fc-back-kanji" class="font-jp text-xl sm:text-2xl font-bold text-ink"></span>
+                      <span id="fc-back-kana" class="font-jp text-sm text-muted"></span>
+                    </div>
+                    <p id="fc-back-meaning" class="text-lg sm:text-xl font-bold text-indigo-900 mt-1"></p>
+                  </div>
+                  <button id="fc-back-speak" type="button" aria-label="播放單字發音" class="shrink-0 w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 border border-line flex items-center justify-center transition">
+                    🔊
+                  </button>
+                </div>
+
+                <!-- Verb Details Box (Shown only for verbs) -->
+                <div id="fc-back-verb-box" class="hidden mt-3.5 p-3.5 rounded-2xl bg-[#FAF8F5] border border-line space-y-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="fc-back-verb-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold border"></span>
+                    <span id="fc-back-tricky-badge" class="hidden px-2.5 py-0.5 rounded-lg text-xs font-bold bg-orange-50 text-orange-700 border border-orange-300">⚠️ 易混淆五段</span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-white rounded-xl p-1.5 border border-line">
+                      <div class="text-[10px] text-muted">ます形</div>
+                      <div id="fc-conj-masu" class="font-jp text-xs sm:text-sm font-semibold text-ink"></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-1.5 border border-line">
+                      <div class="text-[10px] text-muted">て形</div>
+                      <div id="fc-conj-te" class="font-jp text-xs sm:text-sm font-semibold text-ink"></div>
+                    </div>
+                    <div class="bg-white rounded-xl p-1.5 border border-line">
+                      <div class="text-[10px] text-muted">ない形</div>
+                      <div id="fc-conj-nai" class="font-jp text-xs sm:text-sm font-semibold text-ink"></div>
+                    </div>
+                  </div>
+                  <p id="fc-back-hint" class="text-xs text-stone-600 leading-relaxed"></p>
+                </div>
+
+                <!-- Example Sentence -->
+                <div id="fc-ex-box" class="mt-3.5 p-3.5 rounded-2xl bg-stone-50/90 border border-line/80">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="space-y-1">
+                      <p id="fc-ex-jp" class="font-jp text-sm sm:text-base font-medium text-ink leading-snug"></p>
+                      <p id="fc-ex-kana" class="font-jp text-xs text-muted"></p>
+                      <p id="fc-ex-zh" class="text-xs sm:text-sm text-stone-700 pt-0.5"></p>
+                    </div>
+                    <button id="fc-ex-speak" type="button" aria-label="播放例句發音" class="shrink-0 w-9 h-9 rounded-xl bg-white hover:bg-stone-100 border border-line flex items-center justify-center transition">
+                      🔈
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="text-center text-[11px] text-muted pt-3">
+                點擊卡片可翻回正面
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashcard Action Controls -->
+        <div class="max-w-2xl mx-auto space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <button id="fc-btn-unfamiliar" type="button" class="py-3 px-4 rounded-2xl bg-white border border-orange-200 text-orange-700 hover:bg-orange-50 font-semibold text-sm shadow-sm transition active:scale-[0.98]">
+              🔄 還不熟（稍後複習）
+            </button>
+            <button id="fc-btn-mastered" type="button" class="py-3 px-4 rounded-2xl bg-emerald-600 text-white hover:bg-emerald-700 font-semibold text-sm shadow-sm transition active:scale-[0.98]">
+              ✓ 已熟記
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button id="fc-prev-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white border border-line hover:bg-stone-50 text-sm font-medium text-ink transition">
+              ← 上一張
+            </button>
+            <button id="fc-flip-btn" type="button" class="py-2.5 px-5 rounded-xl bg-[#2D2A26] text-white hover:opacity-90 text-sm font-medium transition">
+              翻面
+            </button>
+            <button id="fc-next-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white border border-line hover:bg-stone-50 text-sm font-medium text-ink transition">
+              下一張 →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VERB TYPE TRAINER ==================== -->
+    <section id="tab-verbs" class="tab-section hidden space-y-5">
+      <!-- Mode Selector & Stats Bar -->
+      <div class="bg-white rounded-2xl border border-line p-4 shadow-sm space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1.5" id="verb-mode-group">
+            <button data-mode="all" class="verb-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">全部動詞 (N5+N4)</button>
+            <button data-mode="N5" class="verb-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">只練 N5</button>
+            <button data-mode="N4" class="verb-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">只練 N4</button>
+            <button data-mode="tricky" class="verb-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition">⚠️ 陷阱動詞特訓</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="verb-toggle-hint-info" type="button" class="text-xs px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] hover:bg-stone-100 font-medium transition">
+              👁️ 顯示假名與中文
+            </button>
+          </div>
+        </div>
+
+        <!-- Stats Strip -->
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-line/70 text-center">
+          <div class="bg-[#FAF8F5] rounded-xl py-2 px-2">
+            <div class="text-[11px] text-muted">連續答對</div>
+            <div class="text-base sm:text-lg font-bold text-indigo-700"><span id="verb-stat-streak">0</span> 🔥</div>
+          </div>
+          <div class="bg-[#FAF8F5] rounded-xl py-2 px-2">
+            <div class="text-[11px] text-muted">累計正確率</div>
+            <div class="text-base sm:text-lg font-bold text-emerald-700"><span id="verb-stat-acc">0</span>%</div>
+          </div>
+          <div class="bg-[#FAF8F5] rounded-xl py-2 px-2">
+            <div class="text-[11px] text-muted">待加強動詞</div>
+            <div class="text-base sm:text-lg font-bold text-orange-600"><span id="verb-stat-weak">0</span> 個</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Drill Card -->
+      <div class="max-w-2xl mx-auto bg-white rounded-3xl border border-line shadow-md p-6 sm:p-8 space-y-6">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span id="verb-q-level" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-stone-100 text-stone-700 border border-stone-200">N5</span>
+            <span id="verb-q-weak-tag" class="hidden px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">🔁 錯題加強</span>
+          </div>
+          <button id="verb-q-speak" type="button" aria-label="播放發音" class="w-10 h-10 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 border border-line flex items-center justify-center transition">
+            🔊
+          </button>
+        </div>
+
+        <div class="text-center py-2">
+          <p id="verb-q-kana" class="font-jp text-base text-muted min-h-[1.5rem] mb-1"></p>
+          <h2 id="verb-q-kanji" class="font-jp text-4xl sm:text-5xl font-bold text-ink tracking-wide"></h2>
+          <p id="verb-q-meaning" class="text-base font-medium text-stone-600 mt-2 min-h-[1.5rem]"></p>
+        </div>
+
+        <!-- 4 Verb Group Buttons -->
+        <div id="verb-choices" class="grid grid-cols-2 gap-3">
+          <button data-group="五段" class="verb-choice-btn p-4 rounded-2xl border-2 border-indigo-200 bg-indigo-50/50 hover:bg-indigo-100/70 text-indigo-800 font-bold transition text-left">
+            <div class="text-base sm:text-lg">五段動詞</div>
+            <div class="text-xs font-normal opacity-80 mt-0.5">一類動詞 (u-verb)</div>
+          </button>
+          <button data-group="一段" class="verb-choice-btn p-4 rounded-2xl border-2 border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/70 text-emerald-800 font-bold transition text-left">
+            <div class="text-base sm:text-lg">一段動詞</div>
+            <div class="text-xs font-normal opacity-80 mt-0.5">二類動詞 (ru-verb)</div>
+          </button>
+          <button data-group="サ變" class="verb-choice-btn p-4 rounded-2xl border-2 border-amber-200 bg-amber-50/50 hover:bg-amber-100/70 text-amber-800 font-bold transition text-left">
+            <div class="text-base sm:text-lg">サ變動詞</div>
+            <div class="text-xs font-normal opacity-80 mt-0.5">三類動詞 (する)</div>
+          </button>
+          <button data-group="カ變" class="verb-choice-btn p-4 rounded-2xl border-2 border-rose-200 bg-rose-50/50 hover:bg-rose-100/70 text-rose-800 font-bold transition text-left">
+            <div class="text-base sm:text-lg">カ變動詞</div>
+            <div class="text-xs font-normal opacity-80 mt-0.5">三類動詞 (来る)</div>
+          </button>
+        </div>
+
+        <!-- Feedback Box -->
+        <div id="verb-feedback" class="hidden rounded-2xl p-4 sm:p-5 border space-y-3">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div id="verb-fb-title" class="font-bold text-base"></div>
+            <div class="flex items-center gap-1.5">
+              <span id="verb-fb-group-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-bold border"></span>
+              <span id="verb-fb-tricky-badge" class="hidden px-2.5 py-0.5 rounded-lg text-xs font-bold bg-orange-100 text-orange-800 border border-orange-300">⚠️ 易混淆五段</span>
+            </div>
+          </div>
+
+          <p id="verb-fb-explain" class="text-sm text-stone-700 leading-relaxed"></p>
+
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-white/90 rounded-xl p-2 border border-line">
+              <div class="text-[10px] text-muted">ます形</div>
+              <div id="verb-fb-masu" class="font-jp text-xs sm:text-sm font-bold text-ink"></div>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2 border border-line">
+              <div class="text-[10px] text-muted">て形</div>
+              <div id="verb-fb-te" class="font-jp text-xs sm:text-sm font-bold text-ink"></div>
+            </div>
+            <div class="bg-white/90 rounded-xl p-2 border border-line">
+              <div class="text-[10px] text-muted">ない形</div>
+              <div id="verb-fb-nai" class="font-jp text-xs sm:text-sm font-bold text-ink"></div>
+            </div>
+          </div>
+
+          <button id="verb-next-btn" type="button" class="w-full py-3 rounded-xl bg-[#2D2A26] text-white font-semibold text-sm hover:opacity-90 transition">
+            下一題 →
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Quick Reference Cheat Sheet -->
+      <div class="max-w-2xl mx-auto bg-white rounded-2xl border border-line shadow-sm overflow-hidden">
+        <button id="cheatsheet-toggle" type="button" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-stone-50 transition">
+          <span class="font-bold text-sm sm:text-base text-ink flex items-center gap-2">
+            <span>📖</span>
+            <span>動詞分類速記小抄（五段・一段・サ變・カ變與常見陷阱）</span>
+          </span>
+          <span id="cheatsheet-arrow" class="text-muted transition-transform duration-200">▼</span>
+        </button>
+        <div id="cheatsheet-body" class="hidden px-5 pb-5 pt-1 border-t border-line space-y-4 text-sm">
+          <div class="grid sm:grid-cols-2 gap-3 pt-2">
+            <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-200">
+              <div class="font-bold text-indigo-800 mb-1">1. 五段動詞（一類動詞）</div>
+              <ul class="text-xs text-stone-700 space-y-1 list-disc pl-4">
+                <li>字尾<strong>不是「る」</strong>的動詞（如 行く、飲む、話す、待つ）。</li>
+                <li>字尾是「る」，但倒數第二音在 <strong>a / u / o 段</strong>（如 終わる、作る、乗る）。</li>
+                <li><strong>例外陷阱</strong>：少數 i / e 段 + る 仍是五段！</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200">
+              <div class="font-bold text-emerald-800 mb-1">2. 一段動詞（二類動詞）</div>
+              <ul class="text-xs text-stone-700 space-y-1 list-disc pl-4">
+                <li>字尾必為<strong>「る」</strong>。</li>
+                <li>倒數第二音在 <strong>i 段（上一段）</strong>或 <strong>e 段（下一段）</strong>，如 見る、起きる、食べる、寝る。</li>
+                <li>變化最簡單：直接去掉「る」加上 ます / て / ない。</li>
+              </ul>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/60 border border-amber-200">
+              <div class="font-bold text-amber-800 mb-1">3. サ變動詞（三類動詞）</div>
+              <p class="text-xs text-stone-700 leading-relaxed">
+                「する」及「動作性名詞 + する」（如 勉強する、準備する、予約する、連絡する）。<br/>變化：します / して / しない。
+              </p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200">
+              <div class="font-bold text-rose-800 mb-1">4. カ變動詞（三類動詞）</div>
+              <p class="text-xs text-stone-700 leading-relaxed">
+                只有「来る（くる）」及其複合詞（持ってくる、連れてくる）。<br/>變化：来ます(きます) / 来て(きて) / 来ない(こない)。
+              </p>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-orange-50/70 border border-orange-200">
+            <div class="font-bold text-orange-800 text-sm mb-2">⚠️ N5・N4 必背「易混淆五段動詞」（長得像一段，其實是五段！）</div>
+            <div id="cheatsheet-tricky-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: VOCABULARY QUIZ ==================== -->
+    <section id="tab-quiz" class="tab-section hidden space-y-5">
+      <!-- Quiz Setup -->
+      <div id="quiz-setup" class="max-w-xl mx-auto bg-white rounded-3xl border border-line shadow-sm p-6 sm:p-8 space-y-6">
+        <div class="text-center">
+          <div class="text-4xl mb-2">📝</div>
+          <h2 class="text-xl font-bold text-ink">單字選擇題測驗</h2>
+          <p class="text-sm text-muted mt-1">每回合 10 題，即時核對答案與聽力發音，結束後整理錯題複習。</p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-muted uppercase mb-2">選擇測驗級別</label>
+            <div class="grid grid-cols-3 gap-2">
+              <button data-qlevel="all" class="quiz-level-btn py-2.5 rounded-xl border text-sm font-semibold transition">全部</button>
+              <button data-qlevel="N5" class="quiz-level-btn py-2.5 rounded-xl border text-sm font-semibold transition">N5</button>
+              <button data-qlevel="N4" class="quiz-level-btn py-2.5 rounded-xl border text-sm font-semibold transition">N4</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-muted uppercase mb-2">選擇詞性範圍</label>
+            <select id="quiz-pos-filter" class="w-full py-2.5 px-3 rounded-xl border border-line bg-[#FAF8F5] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-300">
+              <option value="all">全部詞性</option>
+              <option value="動詞">動詞</option>
+              <option value="い形容詞">い形容詞</option>
+              <option value="な形容詞">な形容詞</option>
+              <option value="名詞">名詞</option>
+              <option value="副詞與其他">副詞與其他</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-muted uppercase mb-2">出題方向</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-qdir="jp2zh" class="quiz-dir-btn py-2.5 rounded-xl border text-sm font-semibold transition">日文 → 選中文</button>
+              <button data-qdir="zh2jp" class="quiz-dir-btn py-2.5 rounded-xl border text-sm font-semibold transition">中文 → 選日文</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="quiz-start-btn" type="button" class="w-full py-3.5 rounded-2xl bg-[#2D2A26] text-white font-bold text-base hover:opacity-90 transition shadow-sm">
+          開始 10 題測驗
+        </button>
+      </div>
+
+      <!-- Active Quiz Panel -->
+      <div id="quiz-active" class="hidden max-w-2xl mx-auto bg-white rounded-3xl border border-line shadow-md p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-medium text-muted">
+            <span id="quiz-progress-text">第 1 / 10 題</span>
+            <span>目前得分：<strong id="quiz-score-live" class="text-ink">0</strong></span>
+          </div>
+          <div class="w-full h-2 bg-stone-100 rounded-full overflow-hidden">
+            <div id="quiz-progress-bar" class="h-full bg-indigo-500 transition-all duration-300" style="width: 10%"></div>
+          </div>
+        </div>
+
+        <div class="text-center py-4 space-y-2">
+          <div class="flex items-center justify-center gap-2">
+            <span id="quiz-q-level" class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-stone-100 text-stone-700 border border-stone-200"></span>
+            <span id="quiz-q-pos" class="px-2.5 py-0.5 rounded-lg text-xs font-medium bg-[#FAF8F5] text-muted border border-line"></span>
+          </div>
+          <h3 id="quiz-q-prompt" class="font-jp text-3xl sm:text-4xl font-bold text-ink pt-1"></h3>
+          <p id="quiz-q-sub" class="font-jp text-sm text-muted min-h-[1.25rem]"></p>
+          <div class="pt-1">
+            <button id="quiz-q-speak" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-stone-100 border border-line text-xs font-medium text-ink transition">
+              🔊 聽發音
+            </button>
+          </div>
+        </div>
+
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <div id="quiz-next-wrap" class="hidden pt-2">
+          <button id="quiz-next-btn" type="button" class="w-full py-3 rounded-2xl bg-[#2D2A26] text-white font-semibold text-sm hover:opacity-90 transition">
+            下一題 →
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz Summary -->
+      <div id="quiz-summary" class="hidden max-w-2xl mx-auto bg-white rounded-3xl border border-line shadow-md p-6 sm:p-8 space-y-6">
+        <div class="text-center space-y-2">
+          <div id="quiz-result-emoji" class="text-5xl">🎉</div>
+          <h2 class="text-2xl font-bold text-ink">測驗完成！</h2>
+          <p class="text-base text-muted">你的成績：<strong id="quiz-final-score" class="text-2xl text-indigo-700"></strong> / <span id="quiz-final-total">10</span></p>
+        </div>
+
+        <div id="quiz-missed-section" class="space-y-3">
+          <h3 class="font-bold text-sm text-rose-700 flex items-center gap-1.5">📌 錯題複習清單</h3>
+          <div id="quiz-missed-list" class="space-y-2"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button id="quiz-back-setup-btn" type="button" class="py-3 rounded-2xl bg-[#FAF8F5] border border-line text-ink font-semibold text-sm hover:bg-stone-100 transition">
+            更改設定
+          </button>
+          <button id="quiz-retry-btn" type="button" class="py-3 rounded-2xl bg-[#2D2A26] text-white font-semibold text-sm hover:opacity-90 transition">
+            再測一次
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: WORD LIST & STATS ==================== -->
+    <section id="tab-wordlist" class="tab-section hidden space-y-5">
+      <!-- Dashboard Stats Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <div class="bg-white rounded-2xl border border-line p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-indigo-700">JLPT N5 熟記進度</span>
+            <span id="stat-n5-text" class="text-ink">0 / 0</span>
+          </div>
+          <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+            <div id="stat-n5-bar" class="h-full bg-indigo-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-line p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-emerald-700">JLPT N4 熟記進度</span>
+            <span id="stat-n4-text" class="text-ink">0 / 0</span>
+          </div>
+          <div class="w-full h-2.5 bg-stone-100 rounded-full overflow-hidden">
+            <div id="stat-n4-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-line p-4 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-amber-700">動詞分類特訓正確率</div>
+            <div class="text-2xl font-bold text-ink mt-1"><span id="stat-verb-acc">0</span>%</div>
+          </div>
+          <div class="text-right text-xs text-muted">
+            <div>總答題：<span id="stat-verb-total" class="font-semibold text-ink">0</span></div>
+            <div>最佳連勝：<span id="stat-verb-best" class="font-semibold text-ink">0</span> 🔥</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search & Filters + Add Custom Word -->
+      <div class="bg-white rounded-2xl border border-line p-4 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-sm">🔍</span>
+            <input id="wl-search" type="text" placeholder="搜尋漢字、假名或中文解釋..." class="w-full pl-9 pr-4 py-2.5 text-sm bg-[#FAF8F5] border border-line rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+          </div>
+          <button id="open-add-modal-btn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-[#2D2A26] text-white text-sm font-semibold hover:opacity-90 transition flex items-center justify-center gap-1.5">
+            <span>＋</span><span>新增自訂單字</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="wl-filter-level" class="text-xs sm:text-sm bg-[#FAF8F5] border border-line rounded-xl px-3 py-2">
+            <option value="all">全部級別</option>
+            <option value="N5">N5</option>
+            <option value="N4">N4</option>
+          </select>
+          <select id="wl-filter-pos" class="text-xs sm:text-sm bg-[#FAF8F5] border border-line rounded-xl px-3 py-2">
+            <option value="all">全部詞性</option>
+            <option value="動詞">動詞</option>
+            <option value="い形容詞">い形容詞</option>
+            <option value="な形容詞">な形容詞</option>
+            <option value="名詞">名詞</option>
+            <option value="副詞與其他">副詞與其他</option>
+          </select>
+          <select id="wl-filter-vgroup" class="text-xs sm:text-sm bg-[#FAF8F5] border border-line rounded-xl px-3 py-2">
+            <option value="all">全部動詞分類</option>
+            <option value="五段">五段動詞</option>
+            <option value="tricky">⚠️ 易混淆五段</option>
+            <option value="一段">一段動詞</option>
+            <option value="サ變">サ變動詞</option>
+            <option value="カ變">カ變動詞</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 text-xs sm:text-sm px-3 py-2 rounded-xl bg-[#FAF8F5] border border-line cursor-pointer select-none">
+            <input id="wl-filter-bookmarked" type="checkbox" class="rounded accent-amber-500" />
+            <span>只看收藏 ★</span>
+          </label>
+          <span id="wl-result-count" class="ml-auto text-xs text-muted font-medium">共 0 筆</span>
+        </div>
+      </div>
+
+      <!-- Word List Grid -->
+      <div id="wl-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-line px-2 py-1.5 flex items-center justify-around shadow-lg" aria-label="行動版導覽">
+    <button data-tab="flashcards" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <span class="text-lg leading-none">🗂️</span><span>單字卡</span>
+    </button>
+    <button data-tab="verbs" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <span class="text-lg leading-none">⚡</span><span>動詞特訓</span>
+    </button>
+    <button data-tab="quiz" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <span class="text-lg leading-none">📝</span><span>測驗</span>
+    </button>
+    <button data-tab="wordlist" class="mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium transition">
+      <span class="text-lg leading-none">📚</span><span>總覽</span>
+    </button>
+  </nav>
+
+  <!-- Add Custom Word Modal -->
+  <div id="add-word-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-line shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-line">
+        <h3 class="font-bold text-lg text-ink">＋ 新增自訂單字</h3>
+        <button id="close-add-modal-btn" type="button" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-muted">✕</button>
+      </div>
+
+      <form id="add-word-form" class="space-y-3.5 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">日文寫法 (漢字/假名) *</label>
+            <input name="kanji" required placeholder="例：頑張る" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] font-jp" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">平假名讀音 *</label>
+            <input name="kana" required placeholder="例：がんばる" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] font-jp" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-muted mb-1">繁體中文解釋 *</label>
+          <input name="meaning" required placeholder="例：加油、努力" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">級別</label>
+            <select name="level" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5]">
+              <option value="N5">N5</option>
+              <option value="N4" selected>N4</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-muted mb-1">詞性</label>
+            <select id="add-word-pos" name="pos" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5]">
+              <option value="動詞">動詞</option>
+              <option value="い形容詞">い形容詞</option>
+              <option value="な形容詞">な形容詞</option>
+              <option value="名詞">名詞</option>
+              <option value="副詞與其他">副詞與其他</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Verb-only Fields -->
+        <div id="add-word-verb-fields" class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-line space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex-1">
+              <label class="block text-xs font-bold text-muted mb-1">動詞分類</label>
+              <select name="verbGroup" class="w-full px-3 py-2 rounded-xl border border-line bg-white">
+                <option value="五段">五段動詞</option>
+                <option value="一段">一段動詞</option>
+                <option value="サ變">サ變動詞</option>
+                <option value="カ變">カ變動詞</option>
+              </select>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-700 pt-5 cursor-pointer">
+              <input name="isTricky" type="checkbox" class="accent-orange-600" />
+              <span>⚠️ 易混淆五段</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-[11px] text-muted mb-1">ます形</label>
+              <input name="masu" placeholder="頑張ります" class="w-full px-2.5 py-1.5 rounded-lg border border-line bg-white font-jp text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-muted mb-1">て形</label>
+              <input name="te" placeholder="頑張って" class="w-full px-2.5 py-1.5 rounded-lg border border-line bg-white font-jp text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-muted mb-1">ない形</label>
+              <input name="nai" placeholder="頑張らない" class="w-full px-2.5 py-1.5 rounded-lg border border-line bg-white font-jp text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] text-muted mb-1">記憶小提示</label>
+            <input name="hint" placeholder="例：ば(a段)+る，為標準五段動詞" class="w-full px-3 py-1.5 rounded-lg border border-line bg-white text-xs" />
+          </div>
+        </div>
+
+        <!-- Example Sentence -->
+        <div class="space-y-2 pt-1">
+          <label class="block text-xs font-bold text-muted">例句（選填）</label>
+          <input name="exJp" placeholder="日文例句：試験のために頑張ります。" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] font-jp text-xs" />
+          <input name="exKana" placeholder="假名讀音：しけんのためにがんばります。" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] font-jp text-xs" />
+          <input name="exZh" placeholder="中文翻譯：為了考試而努力。" class="w-full px-3 py-2 rounded-xl border border-line bg-[#FAF8F5] text-xs" />
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="cancel-add-modal-btn" type="button" class="px-4 py-2.5 rounded-xl border border-line text-muted hover:bg-stone-50 font-medium">取消</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#2D2A26] text-white font-semibold hover:opacity-90 transition">儲存單字</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Google Drive Sync & Backup Modal -->
+  <div id="drive-modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-line shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-line">
+        <h3 class="font-bold text-lg text-ink flex items-center gap-2">
+          <span>☁️</span><span>Google 雲端硬碟同步</span>
+        </h3>
+        <button id="close-drive-modal-btn" type="button" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-muted">✕</button>
+      </div>
+
+      <!-- Connection Status Banner -->
+      <div id="drive-status-banner" class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-line flex items-center justify-between gap-3 text-sm">
+        <div class="flex items-center gap-2.5">
+          <span id="drive-banner-dot" class="w-2.5 h-2.5 rounded-full bg-stone-400 shrink-0"></span>
+          <div>
+            <div id="drive-banner-title" class="font-bold text-ink">尚未連接 Google 雲端硬碟</div>
+            <div id="drive-banner-sub" class="text-xs text-muted mt-0.5">目前進度已自動暫存於此瀏覽器</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sync Method Switcher -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#FAF8F5] rounded-2xl border border-line text-xs font-semibold">
+        <button id="sync-tab-gas" type="button" class="py-2 px-2 rounded-xl bg-[#2D2A26] text-white transition">
+          ✨ Apps Script（免 OAuth）
+        </button>
+        <button id="sync-tab-oauth" type="button" class="py-2 px-2 rounded-xl text-muted hover:text-ink transition">
+          進階：OAuth Client ID
+        </button>
+      </div>
+
+      <!-- PANEL A: Google Apps Script Bridge (Works on ALL domains, no OAuth needed) -->
+      <div id="sync-panel-gas" class="space-y-3 text-sm">
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
+          <strong>推薦使用：</strong>無需設定 Google Cloud OAuth，不會遇到「Invalid Origin / 受限網域」錯誤，且重新整理頁面後會自動保持同步。
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="gas-url-input" class="block text-xs font-bold text-muted">Apps Script 網頁應用程式網址</label>
+            <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-700 hover:underline font-medium">開啟 Google 雲端硬碟 ↗</a>
+          </div>
+          <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 rounded-xl border border-line bg-[#FAF8F5] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="gas-connect-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-[#2D2A26] text-white font-semibold text-sm hover:opacity-90 transition">
+            連接並立即同步
+          </button>
+          <button id="gas-sync-now-btn" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition">
+            🔄 立即同步
+          </button>
+          <button id="gas-disconnect-btn" type="button" class="hidden py-2.5 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold text-sm transition">
+            中斷連線
+          </button>
+        </div>
+
+        <!-- 1-Minute Setup Guide with Copyable Script -->
+        <details class="rounded-2xl border border-line bg-[#FAF8F5] text-xs text-stone-700" open>
+          <summary class="px-4 py-3 font-bold text-ink cursor-pointer select-none">📖 1 分鐘完成設定（請填入你自己的資料夾 ID）</summary>
+          <div class="px-4 pb-4 pt-2 space-y-2.5 border-t border-line/70">
+            <ol class="space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>前往 <a href="https://script.google.com/home/start" target="_blank" rel="noopener noreferrer" class="text-indigo-700 underline font-semibold">script.google.com</a>，點擊左上角「<strong>新專案</strong>」。</li>
+              <li>清空預設程式碼，貼上下方腳本並將 <code class="font-mono bg-white px-1 rounded">YOUR_FOLDER_ID</code> 換成你的 Google 雲端硬碟資料夾 ID（留空則存在根目錄）：</li>
+            </ol>
+            <div class="relative">
+              <pre id="gas-script-code" class="p-3 rounded-xl bg-[#2D2A26] text-stone-100 text-[11px] font-mono overflow-x-auto leading-relaxed select-all">const FOLDER_ID = 'YOUR_FOLDER_ID'; // 貼上目標資料夾 ID，或留空 '' 存於根目錄
+const FILE_NAME = 'jlpt_n4n5_progress.json';
+
+function getFolder_() {
+  return FOLDER_ID ? DriveApp.getFolderById(FOLDER_ID) : DriveApp.getRootFolder();
+}
+
+function getFile_() {
+  const f = getFolder_().getFilesByName(FILE_NAME);
+  return f.hasNext() ? f.next() : null;
+}
+
+function doGet() {
+  const file = getFile_();
+  const txt = file ? file.getBlob().getDataAsString('UTF-8') : '{}';
+  return ContentService.createTextOutput(txt).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+  const folder = getFolder_();
+  const file = getFile_();
+  if (file) { file.setContent(raw); }
+  else { folder.createFile(FILE_NAME, raw, 'application/json'); }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+              <button id="gas-copy-script-btn" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-white/90 hover:bg-white text-ink text-[11px] font-bold shadow-sm transition">
+                📋 複製腳本
+              </button>
+            </div>
+            <ol start="3" class="space-y-1.5 list-decimal list-inside leading-relaxed">
+              <li>點擊右上角「<strong>部署 → 新增部署作業</strong>」，類型選「<strong>網頁應用程式</strong>」。</li>
+              <li>執行身分選「<strong>我</strong>」，誰可以存取選「<strong>所有人</strong>」，點擊「部署」並完成授權。</li>
+              <li>複製產生的「<strong>網頁應用程式網址</strong>」，貼到上方輸入框並點擊連接即可！</li>
+            </ol>
+          </div>
+        </details>
+      </div>
+
+      <!-- PANEL B: OAuth Client ID (Only for custom domains / localhost) -->
+      <div id="sync-panel-oauth" class="hidden space-y-3 text-sm">
+        <!-- Forbidden Domain Warning -->
+        <div id="oauth-origin-warning" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+          ⚠️ 偵測到目前網域（<code id="oauth-warn-origin" class="font-mono font-bold"></code>）屬於 Google 禁止用於 OAuth 的受限或預覽網域，建立 Client ID 會出現 <strong>Invalid Origin</strong>。請改用左側「<strong>Apps Script（免 OAuth）</strong>」，或將本檔部署至自己的網域／<code class="font-mono">http://localhost</code>。
+        </div>
+
+        <div class="space-y-2">
+          <label for="drive-client-id-input" class="block text-xs font-bold text-muted">Google OAuth 用戶端 ID（Client ID）</label>
+          <input id="drive-client-id-input" type="text" placeholder="貼上 xxxx.apps.googleusercontent.com" class="w-full px-3 py-2.5 rounded-xl border border-line bg-[#FAF8F5] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+
+          <div class="pt-1 space-y-1">
+            <div class="flex items-center justify-between">
+              <label for="drive-folder-id-input" class="block text-xs font-bold text-muted">目標雲端硬碟資料夾 ID（選填，留空存根目錄）</label>
+              <a id="drive-folder-link" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-700 hover:underline font-medium">開啟雲端硬碟 ↗</a>
+            </div>
+            <input id="drive-folder-id-input" type="text" value="" placeholder="貼上資料夾連結或 ID（選填）" class="w-full px-3 py-2.5 rounded-xl border border-line bg-[#FAF8F5] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 text-[11px] text-muted bg-stone-50 px-3 py-2 rounded-xl border border-line/70">
+            <span class="truncate">目前網域：<strong id="drive-origin-text" class="text-ink font-mono"></strong></span>
+            <button id="drive-copy-origin-btn" type="button" class="shrink-0 px-2 py-1 rounded-lg bg-white border border-line hover:bg-stone-100 text-ink font-medium transition">複製</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="drive-connect-btn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-[#2D2A26] text-white font-semibold text-sm hover:opacity-90 transition">
+            登入並連接 Google 雲端硬碟
+          </button>
+          <button id="drive-sync-now-btn" type="button" class="hidden flex-1 py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700 transition">
+            🔄 立即同步
+          </button>
+          <button id="drive-disconnect-btn" type="button" class="hidden py-2.5 px-4 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold text-sm transition">
+            中斷連線
+          </button>
+        </div>
+      </div>
+
+      <!-- Manual JSON Backup Fallback -->
+      <div class="pt-3 border-t border-line space-y-2">
+        <div class="text-xs font-bold text-muted">手動備份檔案（亦可直接上傳至 Google 雲端硬碟保存）</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="backup-export-btn" type="button" class="py-2 px-3 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 border border-line text-xs font-semibold text-ink transition">
+            ⬇️ 下載 JSON 備份
+          </button>
+          <button id="backup-import-btn" type="button" class="py-2 px-3 rounded-xl bg-[#FAF8F5] hover:bg-stone-100 border border-line text-xs font-semibold text-ink transition">
+            ⬆️ 匯入 JSON 備份
+          </button>
+          <input id="backup-import-file" type="file" accept="application/json,.json" class="hidden" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-box" class="hidden fixed bottom-20 md:bottom-6 left-1/2 z-50 bg-[#2D2A26] text-white text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-lg toast-anim"></div>
+
+  <script type="module">
+    /*************************************************************************
+     * 1. AUTOMATIC JAPANESE VERB CONJUGATION & HINT ENGINE
+     *    Automatically generates ます形 / て形 / ない形 for 五段, 一段, サ變, カ變
+     *************************************************************************/
+    function conjugateVerb(kanji, kana, verbGroup) {
+      if (!verbGroup) return null;
+
+      // カ變 (来る / 帰って来る / 持ってくる / 連れてくる)
+      if (verbGroup === 'カ變') {
+        if (kanji === '来る') {
+          return { masu: '来ます (きます)', te: '来て (きて)', nai: '来ない (こない)' };
+        }
+        if (kanji.endsWith('来る')) {
+          const base = kanji.slice(0, -2);
+          return { masu: base + '来ます', te: base + '来て', nai: base + '来ない' };
+        }
+        if (kanji.endsWith('くる')) {
+          const base = kanji.slice(0, -2);
+          return { masu: base + 'きます', te: base + 'きて', nai: base + 'こない' };
+        }
+        return { masu: 'きます', te: 'きて', nai: 'こない' };
+      }
+
+      // サ變 (する / 勉強する / etc.)
+      if (verbGroup === 'サ變') {
+        const base = kanji.endsWith('する') ? kanji.slice(0, -2) : kanji;
+        return { masu: base + 'します', te: base + 'して', nai: base + 'しない' };
+      }
+
+      // 一段 (drop る + ます / て / ない)
+      if (verbGroup === '一段') {
+        const base = kanji.endsWith('る') ? kanji.slice(0, -1) : kanji;
+        return { masu: base + 'ます', te: base + 'て', nai: base + 'ない' };
+      }
+
+      // 五段 (u-verb)
+      if (verbGroup === '五段') {
+        const last = kanji.slice(-1);
+        const base = kanji.slice(0, -1);
+
+        // Special te-form exception: 行く → 行って
+        if (kanji === '行く' || kana === 'いく') {
+          return { masu: base + 'きます', te: base + 'って', nai: base + 'かない' };
+        }
+
+        const rules = {
+          'う': ['います', 'って', 'わない'],
+          'つ': ['ちます', 'って', 'たない'],
+          'る': ['ります', 'って', 'らない'],
+          'む': ['みます', 'んで', 'まない'],
+          'ぶ': ['びます', 'んで', 'ばない'],
+          'ぬ': ['にます', 'んで', 'なない'],
+          'く': ['きます', 'いて', 'かない'],
+          'ぐ': ['ぎます', 'いで', 'がない'],
+          'す': ['します', 'して', 'さない']
+        };
+        const r = rules[last];
+        if (r) {
+          return { masu: base + r[0], te: base + r[1], nai: base + r[2] };
+        }
+      }
+      return { masu: '—', te: '—', nai: '—' };
+    }
+
+    function buildVerbHint(kanji, kana, verbGroup, isTricky, conj) {
+      if (isTricky) {
+        return `⚠️ 雖然結尾是「${kana.slice(-2)}」（看似一段動詞），但屬於必背的例外五段動詞！ます形為「${conj.masu}」、て形為「${conj.te}」。`;
+      }
+      if (verbGroup === 'カ變') {
+        return '以「来る（くる）」結尾的カ變動詞，讀音隨活用變化：きます／きて／こない。';
+      }
+      if (verbGroup === 'サ變') {
+        return '「する」或「動作性名詞＋する」構成的サ變動詞，變化固定為：します／して／しない。';
+      }
+      if (verbGroup === '一段') {
+        return `字尾為「${kana.slice(-2)}」（i段或e段＋る），屬於標準一段動詞，直接去「る」加ます／て／ない。`;
+      }
+      if (verbGroup === '五段') {
+        if (kanji === '行く' || kana === 'いく') {
+          return '字尾「く」為五段動詞；特別注意て形是例外促音變「行って」。';
+        }
+        if (kana.endsWith('る')) {
+          return `倒數第二音為「${kana.slice(-2, -1)}」（a/u/o段）＋る，為標準五段動詞。`;
+        }
+        return `字尾為「${kana.slice(-1)}」（非る結尾），必定為五段動詞。`;
+      }
+      return '';
+    }
+
+    /*************************************************************************
+     * 2. COMPLETE N5 VOCABULARY + CURATED N4 CORE VOCABULARY (Compact Format)
+     *    Tuple format: [kanji, kana, meaning, verbGroup?, trap?]
+     *************************************************************************/
+    const RAW_N5_ADV = [
+      ['上', 'うえ', '上面'], ['下', 'した', '下面'], ['左', 'ひだり', '左邊'],
+      ['右', 'みぎ', '右邊'], ['中', 'なか', '裡面'], ['前', 'まえ', '前面'],
+      ['後ろ', 'うしろ', '後面'], ['かなり', 'かなり', '相當、頗為'], ['約', 'やく', '大約'],
+      ['少し', 'すこし', '一點點'], ['たくさん', 'たくさん', '很多'], ['大勢', 'おおぜい', '許多人'],
+      ['皆', 'みな', '大家'], ['一緒に', 'いっしょに', '一起'], ['まだ', 'まだ', '還、尚未'],
+      ['もう', 'もう', '已經'], ['ずっと', 'ずっと', '一直、始終'], ['全然', 'ぜんぜん', '完全（不）'],
+      ['ほとんど', 'ほとんど', '幾乎'], ['それから', 'それから', '然後、接著']
+    ];
+
+    const RAW_N5_NOUNS = [
+      ['学生', 'がくせい', '學生'], ['先生', 'せんせい', '老師'], ['机', 'つくえ', '桌子'],
+      ['椅子', 'いす', '椅子'], ['仕事', 'しごと', '工作'], ['ボールペン', 'ボールペン', '原子筆'],
+      ['ごみ箱', 'ごみばこ', '垃圾桶'], ['本', 'ほん', '書'], ['雑誌', 'ざっし', '雜誌'],
+      ['新聞', 'しんぶん', '報紙'], ['ノート', 'ノート', '筆記本'], ['かばん', 'かばん', '包包'],
+      ['窓', 'まど', '窗戶'], ['映画館', 'えいがかん', '電影院'], ['ドア', 'ドア', '門'],
+      ['銀行', 'ぎんこう', '銀行'], ['デパート', 'デパート', '百貨公司'], ['辞書', 'じしょ', '字典'],
+      ['トイレ', 'トイレ', '廁所'], ['ミルク', 'ミルク', '牛奶'], ['カメラ', 'カメラ', '相機'],
+      ['私', 'わたし', '我'], ['日本人', 'にほんじん', '日本人'], ['中国人', 'ちゅうごくじん', '中國人'],
+      ['付近', 'ふきん', '附近'], ['学校', 'がっこう', '學校'], ['会社', 'かいしゃ', '公司'],
+      ['日本語', 'にほんご', '日語'], ['レストラン', 'レストラン', '餐廳'], ['犬', 'いぬ', '狗'],
+      ['猫', 'ねこ', '貓'], ['社員', 'しゃいん', '公司職員'], ['家', 'いえ', '房子、家'],
+      ['家', 'うち', '家、自己家'], ['駐車場', 'ちゅうしゃじょう', '停車場'], ['自動車', 'じどうしゃ', '汽車'],
+      ['冷蔵庫', 'れいぞうこ', '冰箱'], ['引き出し', 'ひきだし', '抽屜'], ['管理人', 'かんりにん', '管理員'],
+      ['部屋', 'へや', '房間'], ['会議', 'かいぎ', '會議'], ['報告', 'ほうこく', '報告'],
+      ['出張', 'しゅっちょう', '出差'], ['ファイル', 'ファイル', '檔案、資料夾'], ['電話', 'でんわ', '電話'],
+      ['東京', 'とうきょう', '東京'], ['大阪', 'おおさか', '大阪'], ['家族', 'かぞく', '家人'],
+      ['兄弟', 'きょうだい', '兄弟姊妹'], ['会議室', 'かいぎしつ', '會議室'], ['留学生', 'りゅうがくせい', '留學生'],
+      ['外出中', 'がいしゅつちゅう', '外出中'], ['書類', 'しょるい', '文件'], ['ポスト', 'ポスト', '郵筒'],
+      ['眼鏡', 'めがね', '眼鏡'], ['パソコン', 'パソコン', '個人電腦'], ['友達', 'ともだち', '朋友'],
+      ['西瓜', 'すいか', '西瓜'], ['箱', 'はこ', '箱子'], ['果物', 'くだもの', '水果'],
+      ['彼', 'かれ', '他、男朋友'], ['彼女', 'かのじょ', '她、女朋友'], ['大学', 'だいがく', '大學'],
+      ['明日', 'あした', '明天'], ['明後日', 'あさって', '後天'], ['食事', 'しょくじ', '用餐、飲食'],
+      ['ビール', 'ビール', '啤酒'], ['コーヒー', 'コーヒー', '咖啡'], ['ホット', 'ホット', '熱飲、熱的'],
+      ['スーパー', 'スーパー', '超市'], ['コンビニ', 'コンビニ', '便利商店'], ['毎朝', 'まいあさ', '每天早上'],
+      ['授業', 'じゅぎょう', '課程、上課'], ['次', 'つぎ', '下一個'], ['列車', 'れっしゃ', '列車'],
+      ['写真', 'しゃしん', '照片'], ['ボーナス', 'ボーナス', '獎金'], ['ニュース', 'ニュース', '新聞'],
+      ['お金', 'おかね', '錢'], ['紅茶', 'こうちゃ', '紅茶'], ['予約', 'よやく', '預約'],
+      ['ピアノ', 'ピアノ', '鋼琴'], ['注文', 'ちゅうもん', '點餐、訂購'], ['費用', 'ひよう', '費用'],
+      ['商会', 'しょうかい', '商行、公司'], ['お酒', 'おさけ', '酒'], ['タバコ', 'タバコ', '香菸'],
+      ['テニス', 'テニス', '網球'], ['レポート', 'レポート', '報告'], ['場所', 'ばしょ', '地點、場所'],
+      ['半年', 'はんとし', '半年'], ['切符', 'きっぷ', '車票、門票'], ['外', 'そと', '外面'],
+      ['春', 'はる', '春天'], ['夏', 'なつ', '夏天'], ['秋', 'あき', '秋天'],
+      ['冬', 'ふゆ', '冬天'], ['中華料理', 'ちゅうかりょうり', '中華料理'], ['駅', 'えき', '車站'],
+      ['路面電車', 'ろめんでんしゃ', '路面電車'], ['店', 'みせ', '商店'], ['品物', 'しなもの', '物品、商品'],
+      ['最近', 'さいきん', '最近'], ['入学試験', 'にゅうがくしけん', '入學考試'], ['時計', 'とけい', '手錶、時鐘'],
+      ['花', 'はな', '花'], ['梨', 'なし', '水梨'], ['車', 'くるま', '車子'],
+      ['傘', 'かさ', '雨傘'], ['天気', 'てんき', '天氣'], ['公園', 'こうえん', '公園'],
+      ['ところ', 'ところ', '地方'], ['近く', 'ちかく', '附近'], ['多く', 'おおく', '許多'],
+      ['遠く', 'とおく', '遠方'], ['古く', 'ふるく', '古老地、從前'], ['作り方', 'つくりかた', '做法'],
+      ['景色', 'けしき', '景色'], ['交通', 'こうつう', '交通'], ['あの辺', 'あのへん', '那一帶'],
+      ['英語', 'えいご', '英語'], ['失敗', 'しっぱい', '失敗'], ['事実', 'じじつ', '事實'],
+      ['家庭', 'かてい', '家庭'], ['洋服', 'ようふく', '西式服裝'], ['問題', 'もんだい', '問題'],
+      ['意見', 'いけん', '意見'], ['商店街', 'しょうてんがい', '商店街'], ['この辺り', 'このあたり', '這附近'],
+      ['部分', 'ぶぶん', '部分'], ['背広', 'せびろ', '西裝'], ['湖', 'みずうみ', '湖泊'],
+      ['方法', 'ほうほう', '方法'], ['経験', 'けいけん', '經驗'], ['今回', 'こんかい', '這次'],
+      ['音楽', 'おんがく', '音樂'], ['態度', 'たいど', '態度'], ['夢', 'ゆめ', '夢想、夢'],
+      ['時代', 'じだい', '時代'], ['旅行', 'りょこう', '旅行'], ['周り', 'まわり', '周圍'],
+      ['時', 'とき', '時間、時候'], ['人形', 'にんぎょう', '人偶、玩偶'], ['手紙', 'てがみ', '信件'],
+      ['課長', 'かちょう', '課長'], ['返信', 'へんしん', '回信'], ['本社', 'ほんしゃ', '總公司'],
+      ['見本', 'みほん', '樣品'], ['書留', 'かきとめ', '掛號信'], ['手付金', 'てつけきん', '訂金'],
+      ['電気屋', 'でんきや', '電器行'], ['お風呂', 'おふろ', '泡澡、浴缸'], ['住所', 'じゅうしょ', '地址'],
+      ['歩道橋', 'ほどうきょう', '人行天橋'], ['入口', 'いりぐち', '入口'], ['風呂場', 'ふろば', '浴室'],
+      ['佐藤', 'さとう', '佐藤（姓氏）'], ['薬', 'くすり', '藥'], ['歌', 'うた', '歌曲'],
+      ['将来', 'しょうらい', '將來'], ['サッカー', 'サッカー', '足球'], ['選手', 'せんしゅ', '選手'],
+      ['番組', 'ばんぐみ', '節目'], ['努力家', 'どりょくか', '努力的人'], ['スキー', 'スキー', '滑雪'],
+      ['謎', 'なぞ', '謎團'], ['床', 'ゆか', '地板'], ['壁', 'かべ', '牆壁'],
+      ['ポスター', 'ポスター', '海報'], ['遠慮', 'えんりょ', '客氣、顧慮'], ['値段', 'ねだん', '價格'],
+      ['最後', 'さいご', '最後'], ['本棚', 'ほんだな', '書架'], ['段', 'だん', '階梯、層'],
+      ['百科事典', 'ひゃっかじてん', '百科全書'], ['掃除', 'そうじ', '打掃'], ['料理', 'りょうり', '料理'],
+      ['林檎', 'りんご', '蘋果'], ['バナナ', 'バナナ', '香蕉'], ['葡萄', 'ぶどう', '葡萄'],
+      ['メロン', 'メロン', '哈密瓜'], ['もも', 'もも', '水蜜桃'], ['ピーチ', 'ピーチ', '水蜜桃'],
+      ['オレンジ', 'オレンジ', '柳橙'], ['いちご', 'いちご', '草莓']
+    ];
+
+    const RAW_N5_NA_ADJ = [
+      ['静かだ', 'しずかだ', '安靜的'], ['親切だ', 'しんせつだ', '親切的'], ['にぎやかだ', 'にぎやかだ', '熱鬧的'],
+      ['簡単だ', 'かんたんだ', '簡單的'], ['元気だ', 'げんきだ', '有精神的、健康的'], ['真面目だ', 'まじめだ', '認真的'],
+      ['綺麗だ', 'きれいだ', '漂亮的、乾淨的'], ['便利だ', 'べんりだ', '方便的'], ['得意だ', 'とくいだ', '擅長的'],
+      ['苦手だ', 'にがてだ', '不擅長的'], ['残念だ', 'ざんねんだ', '遺憾的、可惜的'], ['大切だ', 'たいせつだ', '重要的'],
+      ['盛大だ', 'せいだいだ', '盛大的'], ['熱心だ', 'ねっしんだ', '熱心的'], ['わがままだ', 'わがままだ', '任性的'],
+      ['ばらばらだ', 'ばらばらだ', '零散的、支離破碎的'], ['シンプルだ', 'シンプルだ', '簡潔的'], ['カラフルだ', 'カラフルだ', '色彩繽紛的'],
+      ['ロマンチックだ', 'ロマンチックだ', '浪漫的'], ['ぺらぺらだ', 'ぺらぺらだ', '流利的'], ['派手だ', 'はでだ', '華麗的、花俏的'],
+      ['快適だ', 'かいてきだ', '舒適的'], ['変だ', 'へんだ', '奇怪的'], ['重要だ', 'じゅうようだ', '重要的'],
+      ['下手だ', 'へただ', '不擅長的、拙劣的'], ['上手だ', 'じょうずだ', '擅長的'], ['好きだ', 'すきだ', '喜歡的'],
+      ['複雑だ', 'ふくざつだ', '複雜的'], ['地味だ', 'じみだ', '樸素的'], ['効果的だ', 'こうかてきだ', '有效的'],
+      ['貴重だ', 'きちょうだ', '貴重的'], ['楽だ', 'らくだ', '輕鬆的'], ['積極的だ', 'せっきょくてきだ', '積極的'],
+      ['必要だ', 'ひつようだ', '必要的'], ['不思議だ', 'ふしぎだ', '不可思議的'], ['素敵だ', 'すてきだ', '很棒的、極好的'],
+      ['嫌いだ', 'きらいだ', '討厭的'], ['大好きだ', 'だいすきだ', '非常喜歡的'], ['愉快だ', 'ゆかいだ', '愉快的'],
+      ['暇だ', 'ひまだ', '有空的、無聊的'], ['有名だ', 'ゆうめいだ', '有名的'], ['だめだ', 'だめだ', '不行的'],
+      ['盛んだ', 'さかんだ', '盛行的、繁榮的']
+    ];
+
+    const RAW_N5_I_ADJ = [
+      ['暖かい', 'あたたかい', '溫暖的'], ['暑い', 'あつい', '炎熱的（天氣）'], ['涼しい', 'すずしい', '涼爽的'],
+      ['寒い', 'さむい', '寒冷的（天氣）'], ['熱い', 'あつい', '燙的、熱的（物體）'], ['冷たい', 'つめたい', '冰涼的、冷淡的'],
+      ['高い', 'たかい', '高的、貴的'], ['低い', 'ひくい', '低的、矮的'], ['安い', 'やすい', '便宜的'],
+      ['いい', 'いい', '好的'], ['良い', 'よい', '好的'], ['難しい', 'むずかしい', '困難的'],
+      ['易しい', 'やさしい', '容易的'], ['優しい', 'やさしい', '溫柔的、親切的'], ['暗い', 'くらい', '暗的'],
+      ['明るい', 'あかるい', '明亮的'], ['狭い', 'せまい', '狹窄的'], ['広い', 'ひろい', '寬廣的'],
+      ['美味しい', 'おいしい', '美味的'], ['不味い', 'まずい', '難吃的'], ['辛い', 'からい', '辣的'],
+      ['近い', 'ちかい', '近的'], ['遠い', 'とおい', '遠的'], ['面白い', 'おもしろい', '有趣的'],
+      ['つまらない', 'つまらない', '無聊的'], ['速い', 'はやい', '快的（速度）'], ['遅い', 'おそい', '慢的、晚的'],
+      ['早い', 'はやい', '早的（時間）'], ['甘い', 'あまい', '甜的'], ['酸っぱい', 'すっぱい', '酸的'],
+      ['苦い', 'にがい', '苦的'], ['塩辛い', 'しおからい', '鹹的'], ['しょっぱい', 'しょっぱい', '鹹的'],
+      ['長い', 'ながい', '長的'], ['短い', 'みじかい', '短的'], ['重い', 'おもい', '重的'],
+      ['軽い', 'かるい', '輕的'], ['忙しい', 'いそがしい', '忙碌的'], ['辛い', 'つらい', '痛苦的、艱辛的'],
+      ['大きい', 'おおきい', '大的'], ['小さい', 'ちいさい', '小的'], ['新しい', 'あたらしい', '新的'],
+      ['古い', 'ふるい', '舊的'], ['多い', 'おおい', '多的'], ['少ない', 'すくない', '少的'],
+      ['黒い', 'くろい', '黑色的'], ['白い', 'しろい', '白色的'], ['赤い', 'あかい', '紅色的'],
+      ['青い', 'あおい', '藍色的'], ['黄色い', 'きいろい', '黃色的'], ['茶色い', 'ちゃいろい', '咖啡色的'],
+      ['楽しい', 'たのしい', '快樂的'], ['激しい', 'はげしい', '激烈的、劇烈的'], ['うるさい', 'うるさい', '吵鬧的'],
+      ['大変いい', 'たいへんいい', '非常好的'], ['若い', 'わかい', '年輕的']
+    ];
+
+    const RAW_N5_VERBS = [
+      ['弾く', 'ひく', '彈奏（弦樂器／鋼琴）', '五段'], ['見る', 'みる', '看', '一段'],
+      ['飲む', 'のむ', '喝', '五段'], ['吸う', 'すう', '吸（菸）', '五段'],
+      ['読む', 'よむ', '讀', '五段'], ['する', 'する', '做', 'サ變'],
+      ['書く', 'かく', '寫', '五段'], ['勉強する', 'べんきょうする', '學習、讀書', 'サ變'],
+      ['買う', 'かう', '買', '五段'], ['食べる', 'たべる', '吃', '一段'],
+      ['会う', 'あう', '見面', '五段'], ['話す', 'はなす', '說話', '五段'],
+      ['待つ', 'まつ', '等待', '五段'], ['遊ぶ', 'あそぶ', '玩', '五段'],
+      ['乗る', 'のる', '搭乘', '五段'], ['行く', 'いく', '去', '五段'],
+      ['取る', 'とる', '拿、取', '五段'], ['起きる', 'おきる', '起床', '一段'],
+      ['寝る', 'ねる', '睡覺', '一段'], ['来る', 'くる', '來', 'カ變'],
+      ['始まる', 'はじまる', '開始（自動）', '五段'], ['終わる', 'おわる', '結束', '五段'],
+      ['閉まる', 'しまる', '關上（自動）', '五段'], ['開く', 'あく', '打開（自動）', '五段'],
+      ['帰る', 'かえる', '回家、回去', '五段', true], ['出る', 'でる', '出去、離開', '一段'],
+      ['できる', 'できる', '能夠、會', '一段'], ['結婚する', 'けっこんする', '結婚', 'サ變'],
+      ['かかる', 'かかる', '花費（時間／金錢）', '五段'], ['続く', 'つづく', '持續', '五段'],
+      ['出席する', 'しゅっせきする', '出席', 'サ變'], ['知る', 'しる', '知道', '五段', true],
+      ['旅行する', 'りょこうする', '旅行', 'サ變'], ['寄る', 'よる', '順道去、靠近', '五段'],
+      ['帰って来る', 'かえってくる', '回來', 'カ變'], ['戻る', 'もどる', '返回、回到', '五段'],
+      ['転勤する', 'てんきんする', '調職', 'サ變'], ['引っ越す', 'ひっこす', '搬家', '五段'],
+      ['手伝う', 'てつだう', '幫忙', '五段'], ['教える', 'おしえる', '教導、告訴', '一段'],
+      ['習う', 'ならう', '學習', '五段'], ['借りる', 'かりる', '借入', '一段'],
+      ['貸す', 'かす', '借出', '五段'], ['贈る', 'おくる', '贈送', '五段'],
+      ['送る', 'おくる', '寄送、送行', '五段'], ['入れる', 'いれる', '放入', '一段'],
+      ['出す', 'だす', '拿出、寄出', '五段'], ['受け取る', 'うけとる', '收到、領取', '五段'],
+      ['返す', 'かえす', '歸還', '五段'], ['報告する', 'ほうこくする', '報告', 'サ變'],
+      ['届ける', 'とどける', '送達', '一段'], ['払う', 'はらう', '支付', '五段'],
+      ['歩く', 'あるく', '走路', '五段'], ['入る', 'はいる', '進入', '五段', true],
+      ['卒業する', 'そつぎょうする', '畢業', 'サ變'], ['聞く', 'きく', '聽、詢問', '五段'],
+      ['売る', 'うる', '賣', '五段'], ['曲がる', 'まがる', '轉彎', '五段'],
+      ['渡る', 'わたる', '穿過、渡過', '五段'], ['見える', 'みえる', '看得見', '一段'],
+      ['洗う', 'あらう', '洗', '五段'], ['飛ぶ', 'とぶ', '飛', '五段'],
+      ['泳ぐ', 'およぐ', '游泳', '五段'], ['つなぐ', 'つなぐ', '連接', '五段'],
+      ['降りる', 'おりる', '下車、下來', '一段'], ['かける', 'かける', '打電話、掛上', '一段'],
+      ['勤める', 'つとめる', '任職、工作', '一段'], ['引き受ける', 'ひきうける', '承接、答應', '一段'],
+      ['着る', 'きる', '穿（上衣）', '一段'], ['穿く', 'はく', '穿（褲子／裙子）', '五段'],
+      ['履く', 'はく', '穿（鞋子／襪子）', '五段'], ['堕ちる', 'おちる', '墜落、掉落', '一段'],
+      ['開ける', 'あける', '打開（他動）', '一段'], ['つく', 'つく', '（燈）亮起（自動）', '五段'],
+      ['つける', 'つける', '開燈（他動）', '一段'], ['閉める', 'しめる', '關閉（他動）', '一段'],
+      ['遅れる', 'おくれる', '遲到', '一段'], ['貼る', 'はる', '貼', '五段'],
+      ['置く', 'おく', '放置', '五段'], ['呼ぶ', 'よぶ', '呼叫、邀請', '五段'],
+      ['合う', 'あう', '適合、吻合', '五段'], ['冷える', 'ひえる', '變冷（自動）', '一段'],
+      ['冷やす', 'ひやす', '冷卻、冰鎮（他動）', '五段'], ['並べる', 'ならべる', '排列、擺放', '一段'],
+      ['出かける', 'でかける', '出門', '一段'], ['作る', 'つくる', '製作', '五段'],
+      ['住む', 'すむ', '居住', '五段']
+    ];
+
+    // Curated N4 Core Vocabulary + User N4 List
+    const RAW_N4_VERBS = [
+      // N4 Tricky 五段 Verbs (10)
+      ['走る', 'はしる', '跑、奔跑', '五段', true],
+      ['切る', 'きる', '切、剪、掛斷', '五段', true],
+      ['要る', 'いる', '需要', '五段', true],
+      ['減る', 'へる', '減少、肚子餓', '五段', true],
+      ['滑る', 'すべる', '滑倒、打滑', '五段', true],
+      ['喋る', 'しゃべる', '聊天、喋喋不休', '五段', true],
+      ['焦る', 'あせる', '著急、焦躁', '五段', true],
+      ['限る', 'かぎる', '限定、限於', '五段', true],
+      ['参る', 'まいる', '去、來（謙讓語）', '五段', true],
+      ['蹴る', 'ける', '踢', '五段', true],
+      // N4 General 五段 / 一段 / サ變 / カ變 Verbs (22)
+      ['集める', 'あつめる', '收集、聚集', '一段'],
+      ['調べる', 'しらべる', '調查、查詢', '一段'],
+      ['決める', 'きめる', '決定', '一段'],
+      ['続ける', 'つづける', '繼續、持續', '一段'],
+      ['始める', 'はじめる', '開始（他動）', '一段'],
+      ['間違える', 'まちがえる', '弄錯、搞錯', '一段'],
+      ['見つける', 'みつける', '找到、發現', '一段'],
+      ['育てる', 'そだてる', '養育、培育', '一段'],
+      ['片付ける', 'かたづける', '收拾、整理', '一段'],
+      ['間に合う', 'まにあう', '趕得上、來得及', '五段'],
+      ['選ぶ', 'えらぶ', '選擇、挑選', '五段'],
+      ['運ぶ', 'はこぶ', '搬運、運送', '五段'],
+      ['直す', 'なおす', '修理、修改', '五段'],
+      ['落とす', 'おとす', '弄掉、遺失', '五段'],
+      ['壊す', 'こわす', '弄壞、破壞', '五段'],
+      ['参加する', 'さんかする', '參加', 'サ變'],
+      ['説明する', 'せつめいする', '說明、解釋', 'サ變'],
+      ['準備する', 'じゅんびする', '準備', 'サ變'],
+      ['予約する', 'よやくする', '預約、預訂', 'サ變'],
+      ['案内する', 'あんないする', '引導、介紹', 'サ變'],
+      ['持ってくる', 'もってくる', '帶來（物品）', 'カ變'],
+      ['連れてくる', 'つれてくる', '帶來（人／動物）', 'カ變'],
+      // User N4 Verbs (25 new)
+      ['止める', 'とめる', '停下、制止（他動）', '一段'],
+      ['締める', 'しめる', '繫緊、勒緊、綁', '一段'],
+      ['数える', 'かぞえる', '數、計算', '一段'],
+      ['信じる', 'しんじる', '相信、信任', '一段'],
+      ['聞こえる', 'きこえる', '聽得見', '一段'],
+      ['見せる', 'みせる', '給……看、展示', '一段'],
+      ['捨てる', 'すてる', '丟棄、扔掉', '一段'],
+      ['褒める', 'ほめる', '稱讚、表揚', '一段'],
+      ['支払う', 'しはらう', '支付、付款', '五段'],
+      ['高くなる', 'たかくなる', '變貴、變高', '五段'],
+      ['伺う', 'うかがう', '拜訪、請教（謙讓語）', '五段'],
+      ['使う', 'つかう', '使用', '五段'],
+      ['言う', 'いう', '說、講', '五段'],
+      ['わかる', 'わかる', '明白、了解', '五段'],
+      ['腐る', 'くさる', '腐爛、變質', '五段'],
+      ['帰す', 'かえす', '讓……回去、打發回去', '五段'],
+      ['さく', 'さく', '撕開、割開、切開', '五段'],
+      ['通す', 'とおす', '讓……通過、貫徹、穿過', '五段'],
+      ['噛む', 'かむ', '咬、咀嚼', '五段'],
+      ['叱る', 'しかる', '責罵、斥責', '五段'],
+      ['吹き飛ばす', 'ふきとばす', '吹飛、吹散', '五段'],
+      ['誘う', 'さそう', '邀請、約', '五段'],
+      ['泣く', 'なく', '哭泣', '五段'],
+      ['開く', 'ひらく', '打開、舉辦、開業', '五段'],
+      ['行う', 'おこなう', '舉行、進行、實施', '五段']
+    ];
+
+    const RAW_N4_I_ADJ = [
+      ['恥ずかしい', 'はずかしい', '害羞的、丟臉的'],
+      ['珍しい', 'めずらしい', '稀奇的、罕見的'],
+      ['寂しい', 'さびしい', '寂寞的、冷清的'],
+      ['素晴らしい', 'すばらしい', '極好的、精彩的'],
+      ['厳しい', 'きびしい', '嚴格的、嚴厲的']
+    ];
+
+    const RAW_N4_NA_ADJ = [
+      ['丁寧だ', 'ていねいだ', '有禮貌的、細心的'],
+      ['自由だ', 'じゆうだ', '自由的'],
+      ['安全だ', 'あんぜんだ', '安全的'],
+      ['危険だ', 'きけんだ', '危險的'],
+      ['安心だ', 'あんしんだ', '安心的、放心的']
+    ];
+
+    const RAW_N4_NOUNS = [
+      ['予定', 'よてい', '預定、計畫'],
+      ['習慣', 'しゅうかん', '習慣、風俗'],
+      ['文化', 'ぶんか', '文化'],
+      ['産業', 'さんぎょう', '產業'],
+      ['歴史', 'れきし', '歷史'],
+      ['経済', 'けいざい', '經濟'],
+      ['試合', 'しあい', '比賽'],
+      ['展覧会', 'てんらんかい', '展覽會'],
+      // User N4 Nouns (35 new)
+      ['背', 'せ', '身高、背部'],
+      ['文法', 'ぶんぽう', '文法'],
+      ['会話', 'かいわ', '會話'],
+      ['自体', 'じたい', '本身、自身'],
+      ['魚', 'さかな', '魚'],
+      ['肉', 'にく', '肉'],
+      ['分割払い', 'ぶんかつばらい', '分期付款'],
+      ['現金', 'げんきん', '現金'],
+      ['クレジットカード', 'クレジットカード', '信用卡'],
+      ['外来語', 'がいらいご', '外來語'],
+      ['片仮名', 'かたかな', '片假名'],
+      ['北京', 'ぺきん', '北京'],
+      ['雪', 'ゆき', '雪'],
+      ['結婚式', 'けっこんしき', '婚禮、結婚典禮'],
+      ['お祝い', 'おいわい', '慶祝、賀禮'],
+      ['電子レンジ', 'でんしれんじ', '微波爐'],
+      ['花瓶', 'かびん', '花瓶'],
+      ['アルバム', 'アルバム', '相簿、專輯'],
+      ['使い方', 'つかいかた', '使用方法'],
+      ['用事', 'ようじ', '事情、辦事'],
+      ['文章', 'ぶんしょう', '文章、句子'],
+      ['話し声', 'はなしごえ', '說話聲'],
+      ['万年筆', 'まんねんひつ', '鋼筆'],
+      ['声', 'こえ', '聲音'],
+      ['テープレコーダー', 'テープレコーダー', '錄音機'],
+      ['都合', 'つごう', '方便、情況'],
+      ['金魚', 'きんぎょ', '金魚'],
+      ['女の子', 'おんなのこ', '女孩子'],
+      ['帽子', 'ぼうし', '帽子'],
+      ['強盗', 'ごうとう', '強盜、搶劫'],
+      ['泥棒', 'どろぼう', '小偷'],
+      ['指輪', 'ゆびわ', '戒指'],
+      ['赤ちゃん', 'あかちゃん', '嬰兒、寶寶'],
+      ['試験', 'しけん', '考試'],
+      ['成績', 'せいせき', '成績']
+    ];
+
+    const RAW_N4_ADV = [
+      ['きっと', 'きっと', '一定、肯定'],
+      ['そろそろ', 'そろそろ', '差不多該……、快要']
+    ];
+
+    // Hydrate compact arrays into full structured vocabulary objects
+    function hydrateVocab(list, level, pos, prefix) {
+      return list.map((item, idx) => {
+        const [kanji, kana, meaning, verbGroup, isTricky] = item;
+        const obj = {
+          id: `${prefix}_${idx + 1}`,
+          kanji,
+          kana,
+          meaning,
+          level,
+          pos
+        };
+        if (pos === '動詞' && verbGroup) {
+          obj.verbGroup = verbGroup;
+          obj.isTricky = Boolean(isTricky);
+          obj.conjugations = conjugateVerb(kanji, kana, verbGroup);
+          obj.hint = buildVerbHint(kanji, kana, verbGroup, obj.isTricky, obj.conjugations);
+        }
+        return obj;
+      });
+    }
+
+    const BUILTIN_VOCAB = [
+      ...hydrateVocab(RAW_N5_VERBS, 'N5', '動詞', 'n5v'),
+      ...hydrateVocab(RAW_N4_VERBS, 'N4', '動詞', 'n4v'),
+      ...hydrateVocab(RAW_N5_I_ADJ, 'N5', 'い形容詞', 'n5ia'),
+      ...hydrateVocab(RAW_N5_NA_ADJ, 'N5', 'な形容詞', 'n5na'),
+      ...hydrateVocab(RAW_N5_ADV, 'N5', '副詞與其他', 'n5ad'),
+      ...hydrateVocab(RAW_N5_NOUNS, 'N5', '名詞', 'n5n'),
+      ...hydrateVocab(RAW_N4_I_ADJ, 'N4', 'い形容詞', 'n4ia'),
+      ...hydrateVocab(RAW_N4_NA_ADJ, 'N4', 'な形容詞', 'n4na'),
+      ...hydrateVocab(RAW_N4_NOUNS, 'N4', '名詞', 'n4n'),
+      ...hydrateVocab(RAW_N4_ADV, 'N4', '副詞與其他', 'n4ad')
+    ];
+
+    /*************************************************************************
+     * 3. STATE, LOCAL CACHE & GOOGLE DRIVE SYNC (Apps Script + OAuth v3)
+     *************************************************************************/
+    const LOCAL_STATE_KEY = 'jlpt_n4n5_stationery_state_v3';
+    const GAS_URL_KEY = 'jlpt_n4n5_gas_webapp_url';
+    const DRIVE_CLIENT_ID_KEY = 'jlpt_n4n5_gdrive_client_id';
+    const DRIVE_FOLDER_ID_KEY = 'jlpt_n4n5_gdrive_folder_id';
+    const DEFAULT_DRIVE_FOLDER_ID = '';
+    const DRIVE_FILE_NAME = 'jlpt_n4n5_progress.json';
+    // Using drive scope so the app can read/write inside an existing user-specified folder
+    const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
+
+    const defaultState = {
+      mastered: [],
+      bookmarked: [],
+      customWords: [],
+      verbStats: { total: 0, correct: 0, streak: 0, bestStreak: 0, weakCounts: {} },
+      updatedAt: 0
+    };
+
+    function normalizeState(raw) {
+      const data = raw && typeof raw === 'object' ? raw : {};
+      const vs = data.verbStats && typeof data.verbStats === 'object' ? data.verbStats : {};
+      return {
+        mastered: Array.isArray(data.mastered) ? data.mastered : [],
+        bookmarked: Array.isArray(data.bookmarked) ? data.bookmarked : [],
+        customWords: Array.isArray(data.customWords) ? data.customWords : [],
+        verbStats: {
+          total: Number(vs.total) || 0,
+          correct: Number(vs.correct) || 0,
+          streak: Number(vs.streak) || 0,
+          bestStreak: Number(vs.bestStreak) || 0,
+          weakCounts: vs.weakCounts && typeof vs.weakCounts === 'object' ? vs.weakCounts : {}
+        },
+        updatedAt: Number(data.updatedAt) || 0
+      };
+    }
+
+    /* ---------------- Google Drive Sync (Apps Script + OAuth v3) ---------------- */
+    let gasWebAppUrl = localStorage.getItem(GAS_URL_KEY) || '';
+    let driveAccessToken = null;
+    let driveFileId = null;
+    let driveSyncTimer = null;
+    let tokenClient = null;
+
+    function isForbiddenOAuthOrigin(origin) {
+      if (!origin || origin === 'null' || origin.startsWith('file:')) return true;
+      return /(usercontent\.goog|googleusercontent\.com|webcontainer\.io|stackblitz\.io|codesandbox\.io)/i.test(origin);
+    }
+
+    function switchSyncTab(mode) {
+      const isGas = mode === 'gas';
+      document.getElementById('sync-panel-gas')?.classList.toggle('hidden', !isGas);
+      document.getElementById('sync-panel-oauth')?.classList.toggle('hidden', isGas);
+
+      const gasTab = document.getElementById('sync-tab-gas');
+      const oauthTab = document.getElementById('sync-tab-oauth');
+      if (gasTab && oauthTab) {
+        gasTab.className = isGas
+          ? 'py-2 px-2 rounded-xl bg-[#2D2A26] text-white transition'
+          : 'py-2 px-2 rounded-xl text-muted hover:text-ink transition';
+        oauthTab.className = !isGas
+          ? 'py-2 px-2 rounded-xl bg-[#2D2A26] text-white transition'
+          : 'py-2 px-2 rounded-xl text-muted hover:text-ink transition';
+      }
+    }
+
+    function parseDriveFolderId(input) {
+      const val = (input || '').trim();
+      if (!val) return DEFAULT_DRIVE_FOLDER_ID;
+      const match = val.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) return match[1];
+      return val;
+    }
+
+    function getTargetFolderId() {
+      const saved = localStorage.getItem(DRIVE_FOLDER_ID_KEY);
+      return parseDriveFolderId(saved || DEFAULT_DRIVE_FOLDER_ID);
+    }
+
+    function updateFolderLinkUI(folderId) {
+      const folderLink = document.getElementById('drive-folder-link');
+      if (!folderLink) return;
+      if (folderId) {
+        folderLink.href = `https://drive.google.com/drive/folders/${folderId}`;
+        folderLink.textContent = '開啟目標資料夾 ↗';
+      } else {
+        folderLink.href = 'https://drive.google.com/drive/my-drive';
+        folderLink.textContent = '開啟雲端硬碟 ↗';
+      }
+    }
+
+    function setSyncUI(status, pillText, detailText) {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const bDot = document.getElementById('drive-banner-dot');
+      const bTitle = document.getElementById('drive-banner-title');
+      const bSub = document.getElementById('drive-banner-sub');
+
+      const colors = {
+        idle: 'bg-stone-400',
+        syncing: 'bg-amber-400 animate-pulse',
+        connected: 'bg-emerald-500',
+        error: 'bg-rose-500'
+      };
+      const cls = colors[status] || colors.idle;
+
+      if (dot) dot.className = `w-2 h-2 rounded-full ${cls}`;
+      if (text && pillText) text.textContent = pillText;
+      if (bDot) bDot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${cls}`;
+      if (bTitle && pillText) bTitle.textContent = pillText;
+      if (bSub && detailText) bSub.textContent = detailText;
+
+      const isOAuthConn = Boolean(driveAccessToken);
+      document.getElementById('drive-connect-btn')?.classList.toggle('hidden', isOAuthConn);
+      document.getElementById('drive-sync-now-btn')?.classList.toggle('hidden', !isOAuthConn);
+      document.getElementById('drive-disconnect-btn')?.classList.toggle('hidden', !isOAuthConn);
+
+      const isGasConn = Boolean(gasWebAppUrl);
+      document.getElementById('gas-connect-btn')?.classList.toggle('hidden', isGasConn);
+      document.getElementById('gas-sync-now-btn')?.classList.toggle('hidden', !isGasConn);
+      document.getElementById('gas-disconnect-btn')?.classList.toggle('hidden', !isGasConn);
+    }
+
+    function initGoogleDriveUI() {
+      const gasInput = document.getElementById('gas-url-input');
+      const clientInput = document.getElementById('drive-client-id-input');
+      const folderInput = document.getElementById('drive-folder-id-input');
+      const originText = document.getElementById('drive-origin-text');
+      const warnBox = document.getElementById('oauth-origin-warning');
+      const warnOrigin = document.getElementById('oauth-warn-origin');
+
+      const savedClientId = localStorage.getItem(DRIVE_CLIENT_ID_KEY) || '';
+      const folderId = getTargetFolderId();
+      const origin = window.location.origin || '(本機檔案)';
+
+      if (gasInput) gasInput.value = gasWebAppUrl;
+      if (clientInput) clientInput.value = savedClientId;
+      if (folderInput) folderInput.value = folderId;
+      updateFolderLinkUI(folderId);
+      if (originText) originText.textContent = origin;
+
+      if (isForbiddenOAuthOrigin(window.location.origin)) {
+        warnBox?.classList.remove('hidden');
+        if (warnOrigin) warnOrigin.textContent = origin;
+      }
+
+      switchSyncTab('gas');
+
+      if (gasWebAppUrl) {
+        syncWithGas(false);
+      } else {
+        setSyncUI('idle', '連接 Google 雲端硬碟', '目前進度已自動暫存於此瀏覽器');
+      }
+    }
+
+    async function syncWithGas(showSuccessToast = true) {
+      if (!gasWebAppUrl) return;
+      setSyncUI('syncing', '正在同步雲端進度...', '透過 Apps Script 連接 Google 雲端硬碟');
+      try {
+        const res = await fetch(gasWebAppUrl, { method: 'GET', redirect: 'follow' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        let remoteState = null;
+        try {
+          const parsed = JSON.parse(text);
+          if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+            remoteState = normalizeState(parsed);
+          }
+        } catch {}
+
+        if (remoteState && (remoteState.updatedAt || 0) > (appState.updatedAt || 0)) {
+          appState = remoteState;
+          saveLocalState();
+          refreshAllViews();
+          setSyncUI('connected', '已同步 Google 雲端硬碟', `已從雲端載入最新進度（${new Date().toLocaleTimeString()}）`);
+          if (showSuccessToast) showToast('已從 Google 雲端硬碟載入最新進度 ☁️');
+          return;
+        }
+
+        await pushStateToGas();
+        setSyncUI('connected', '已同步 Google 雲端硬碟', `最後同步：${new Date().toLocaleTimeString()}`);
+        if (showSuccessToast) showToast('進度已同步至 Google 雲端硬碟 ☁️');
+      } catch (err) {
+        console.error('GAS Sync Error:', err);
+        setSyncUI('error', '雲端同步失敗', '請確認部署網址正確且「誰可以存取」已設為「所有人」');
+        if (showSuccessToast) showToast('連線失敗，請檢查 Apps Script 部署設定');
+      }
+    }
+
+    async function pushStateToGas() {
+      if (!gasWebAppUrl) return;
+      // Use text/plain to avoid CORS preflight OPTIONS request on Apps Script
+      const res = await fetch(gasWebAppUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(appState)
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    }
+
+    function connectGas() {
+      const url = (document.getElementById('gas-url-input')?.value || '').trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        showToast('請貼上正確的 https://script.google.com/.../exec 網址');
+        return;
+      }
+      gasWebAppUrl = url;
+      localStorage.setItem(GAS_URL_KEY, url);
+      syncWithGas(true);
+    }
+
+    function disconnectGas() {
+      gasWebAppUrl = '';
+      localStorage.removeItem(GAS_URL_KEY);
+      const input = document.getElementById('gas-url-input');
+      if (input) input.value = '';
+      setSyncUI('idle', '連接 Google 雲端硬碟', '已中斷連線，進度仍保存於此瀏覽器');
+      showToast('已中斷 Apps Script 雲端同步');
+    }
+
+    let appState = loadLocalState();
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_STATE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        return normalizeState(JSON.parse(raw));
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_STATE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn('無法儲存本機快取：', err);
+      }
+    }
+
+    function saveState() {
+      appState.updatedAt = Date.now();
+      saveLocalState();
+      updateHeaderProgress();
+      scheduleDriveSave();
+    }
+
+    function connectGoogleDrive() {
+      const clientId = (document.getElementById('drive-client-id-input')?.value || '').trim();
+      const folderId = parseDriveFolderId(document.getElementById('drive-folder-id-input')?.value);
+
+      if (!clientId) {
+        showToast('請先填入 Google OAuth Client ID');
+        return;
+      }
+      localStorage.setItem(DRIVE_CLIENT_ID_KEY, clientId);
+      localStorage.setItem(DRIVE_FOLDER_ID_KEY, folderId);
+
+      if (!window.google || !window.google.accounts || !window.google.accounts.oauth2) {
+        showToast('Google 登入元件尚未載入，請確認網路連線後重試');
+        return;
+      }
+
+      setSyncUI('syncing', '正在授權連線...', '請在彈出視窗中登入 Google 帳號');
+
+      try {
+        tokenClient = window.google.accounts.oauth2.initTokenClient({
+          client_id: clientId,
+          scope: DRIVE_SCOPE,
+          callback: async (resp) => {
+            if (resp.error) {
+              setSyncUI('error', 'Google 授權失敗', `錯誤：${resp.error}`);
+              showToast('Google 授權失敗或已取消');
+              return;
+            }
+            driveAccessToken = resp.access_token;
+            driveFileId = null;
+            await loadOrInitDriveProgress();
+          }
+        });
+        tokenClient.requestAccessToken({ prompt: 'consent' });
+      } catch (err) {
+        console.error(err);
+        setSyncUI('error', '初始化失敗', '請檢查 Client ID 與目前網域設定');
+        showToast('無法啟動 Google 登入，請檢查設定');
+      }
+    }
+
+    function disconnectGoogleDrive() {
+      if (driveAccessToken && window.google?.accounts?.oauth2) {
+        try {
+          window.google.accounts.oauth2.revoke(driveAccessToken);
+        } catch {}
+      }
+      driveAccessToken = null;
+      driveFileId = null;
+      setSyncUI('idle', '連接 Google 雲端硬碟', '已中斷連線，進度仍保存於此瀏覽器');
+      showToast('已中斷 Google 雲端硬碟連線');
+    }
+
+    async function driveFetch(url, options = {}) {
+      if (!driveAccessToken) throw new Error('尚未登入 Google');
+      const headers = new Headers(options.headers || {});
+      headers.set('Authorization', `Bearer ${driveAccessToken}`);
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        driveAccessToken = null;
+        setSyncUI('error', '登入逾時，請重新連線', '權杖已過期，請再次點擊連接');
+        throw new Error('Google 登入逾時');
+      }
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error(`Drive API ${res.status}: ${errText.slice(0, 120)}`);
+      }
+      return res;
+    }
+
+    async function findDriveProgressFile(folderId) {
+      const parentClause = folderId ? ` and '${folderId}' in parents` : '';
+      const q = encodeURIComponent(`name='${DRIVE_FILE_NAME}'${parentClause} and trashed=false`);
+      const url = `https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&pageSize=1`;
+      const res = await driveFetch(url);
+      const data = await res.json();
+      return data.files?.[0]?.id || null;
+    }
+
+    async function downloadDriveProgressFile(fileId) {
+      const url = `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
+      const res = await driveFetch(url);
+      const json = await res.json();
+      return normalizeState(json);
+    }
+
+    async function uploadDriveProgressFile(fileId, folderId, stateObj) {
+      const metadata = { name: DRIVE_FILE_NAME, mimeType: 'application/json' };
+      if (!fileId && folderId) {
+        metadata.parents = [folderId];
+      }
+
+      const boundary = '-------jlptN4N5Boundary' + Date.now();
+      const body =
+        `--${boundary}\r\n` +
+        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+        `${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\n` +
+        `Content-Type: application/json\r\n\r\n` +
+        `${JSON.stringify(stateObj, null, 2)}\r\n` +
+        `--${boundary}--`;
+
+      const url = fileId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${fileId}?uploadType=multipart&fields=id`
+        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id`;
+
+      const res = await driveFetch(url, {
+        method: fileId ? 'PATCH' : 'POST',
+        headers: { 'Content-Type': `multipart/related; boundary="${boundary}"` },
+        body
+      });
+      const data = await res.json();
+      return data.id;
+    }
+
+    async function loadOrInitDriveProgress() {
+      if (!driveAccessToken) return;
+      const folderId = getTargetFolderId();
+      setSyncUI('syncing', '正在同步雲端進度...', '檢查雲端硬碟中的進度檔');
+
+      try {
+        if (!driveFileId) {
+          driveFileId = await findDriveProgressFile(folderId);
+        }
+
+        if (driveFileId) {
+          const remoteState = await downloadDriveProgressFile(driveFileId);
+          if ((remoteState.updatedAt || 0) > (appState.updatedAt || 0)) {
+            appState = remoteState;
+            saveLocalState();
+            refreshAllViews();
+            setSyncUI('connected', '已同步 Google 雲端硬碟', `已從雲端載入最新進度（${new Date().toLocaleTimeString()}）`);
+            showToast('已從 Google 雲端硬碟載入最新進度 ☁️');
+            return;
+          }
+        }
+
+        driveFileId = await uploadDriveProgressFile(driveFileId, folderId, appState);
+        setSyncUI('connected', '已同步 Google 雲端硬碟', `最後同步：${new Date().toLocaleTimeString()}`);
+        showToast('進度已同步至 Google 雲端硬碟 ☁️');
+      } catch (err) {
+        console.error('Drive Sync Error:', err);
+        setSyncUI('error', '雲端同步失敗', '請確認資料夾權限或網路連線');
+        showToast('雲端同步失敗，已保留本機進度');
+      }
+    }
+
+    function scheduleDriveSave() {
+      if (!gasWebAppUrl && !driveAccessToken) return;
+      clearTimeout(driveSyncTimer);
+      setSyncUI('syncing', '正在儲存至雲端...', '準備寫入 Google 雲端硬碟');
+      driveSyncTimer = setTimeout(async () => {
+        try {
+          if (gasWebAppUrl) {
+            await pushStateToGas();
+          } else if (driveAccessToken) {
+            const folderId = getTargetFolderId();
+            driveFileId = await uploadDriveProgressFile(driveFileId, folderId, appState);
+          }
+          setSyncUI('connected', '已同步 Google 雲端硬碟', `最後同步：${new Date().toLocaleTimeString()}`);
+        } catch (err) {
+          console.error('Auto Save Error:', err);
+          setSyncUI('error', '自動同步失敗', '點擊「立即同步」可重試');
+        }
+      }, 600);
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = DRIVE_FILE_NAME;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載備份檔案 ⬇️');
+    }
+
+    function importBackupJson(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          appState = normalizeState(parsed);
+          saveState();
+          refreshAllViews();
+          showToast('已成功匯入備份進度 ✨');
+        } catch {
+          showToast('匯入失敗：檔案格式不正確');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    /*************************************************************************
+     * 4. CORE UTILITIES & NAVIGATION
+     *************************************************************************/
+    function getAllWords() {
+      return [...appState.customWords, ...BUILTIN_VOCAB];
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function speakJapanese(text) {
+      if (!text || !('speechSynthesis' in window)) {
+        showToast('此瀏覽器不支援語音朗讀');
+        return;
+      }
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices();
+        const jpVoice = voices.find((v) => v.lang.toLowerCase().startsWith('ja'));
+        if (jpVoice) utter.voice = jpVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        console.warn('TTS Error:', err);
+      }
+    }
+
+    function getVerbBadgeClass(group) {
+      switch (group) {
+        case '五段': return 'bg-indigo-50 text-indigo-700 border-indigo-200';
+        case '一段': return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        case 'サ變': return 'bg-amber-50 text-amber-800 border-amber-200';
+        case 'カ變': return 'bg-rose-50 text-rose-700 border-rose-200';
+        default: return 'bg-stone-100 text-stone-700 border-stone-200';
+      }
+    }
+
+    function updateHeaderProgress() {
+      const all = getAllWords();
+      const validIds = new Set(all.map((w) => w.id));
+      const masteredCount = appState.mastered.filter((id) => validIds.has(id)).length;
+      document.getElementById('header-mastered-count').textContent = masteredCount;
+      document.getElementById('header-total-count').textContent = all.length;
+    }
+
+    function refreshAllViews() {
+      updateHeaderProgress();
+      rebuildFlashcardDeck(false);
+      updateVerbStatsUI();
+      renderCheatSheetTrickyList();
+      renderWordListTab();
+    }
+
+    let activeTab = 'flashcards';
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-section').forEach((sec) => {
+        sec.classList.toggle('hidden', sec.id !== `tab-${tabName}`);
+      });
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'nav-tab-btn px-4 py-2 rounded-xl text-sm font-bold transition-all flex items-center gap-1.5 bg-[#2D2A26] text-white shadow-sm'
+          : 'nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-1.5 text-muted hover:text-ink hover:bg-stone-100';
+      });
+
+      document.querySelectorAll('.mobile-tab-btn').forEach((btn) => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.className = isActive
+          ? 'mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-bold text-ink bg-stone-100 transition'
+          : 'mobile-tab-btn flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-xl text-[11px] font-medium text-muted transition';
+      });
+
+      if (tabName === 'flashcards') rebuildFlashcardDeck(false);
+      if (tabName === 'verbs') {
+        updateVerbModeButtons();
+        updateVerbStatsUI();
+        if (!currentVerb) pickNextVerb();
+      }
+      if (tabName === 'wordlist') renderWordListTab();
+    }
+
+    /*************************************************************************
+     * 5. TAB 1: FLASHCARDS LOGIC
+     *************************************************************************/
+    let fcList = [];
+    let fcIndex = 0;
+    let fcShowKana = true;
+    let fcFlipped = false;
+
+    function rebuildFlashcardDeck(resetIndex = true) {
+      const level = document.getElementById('fc-filter-level').value;
+      const pos = document.getElementById('fc-filter-pos').value;
+      const vgroup = document.getElementById('fc-filter-vgroup').value;
+      const status = document.getElementById('fc-filter-status').value;
+
+      fcList = getAllWords().filter((w) => {
+        if (level !== 'all' && w.level !== level) return false;
+        if (pos !== 'all' && w.pos !== pos) return false;
+        if (vgroup !== 'all') {
+          if (w.pos !== '動詞') return false;
+          if (vgroup === 'tricky') {
+            if (!w.isTricky) return false;
+          } else if (w.verbGroup !== vgroup) {
+            return false;
+          }
+        }
+        if (status === 'mastered' && !appState.mastered.includes(w.id)) return false;
+        if (status === 'unmastered' && appState.mastered.includes(w.id)) return false;
+        if (status === 'bookmarked' && !appState.bookmarked.includes(w.id)) return false;
+        return true;
+      });
+
+      if (resetIndex) {
+        fcIndex = 0;
+      } else if (fcIndex >= fcList.length) {
+        fcIndex = Math.max(0, fcList.length - 1);
+      }
+
+      fcFlipped = false;
+      document.getElementById('fc-card-inner').classList.remove('is-flipped');
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      const emptyEl = document.getElementById('fc-empty-state');
+      const stageEl = document.getElementById('fc-stage');
+
+      if (!fcList.length) {
+        emptyEl.classList.remove('hidden');
+        stageEl.classList.add('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      stageEl.classList.remove('hidden');
+
+      const word = fcList[fcIndex];
+      const isMastered = appState.mastered.includes(word.id);
+      const isBookmarked = appState.bookmarked.includes(word.id);
+
+      document.getElementById('fc-counter').textContent = `第 ${fcIndex + 1} / ${fcList.length} 張`;
+      document.getElementById('fc-front-level').textContent = word.level;
+      document.getElementById('fc-front-pos').textContent = word.pos;
+      document.getElementById('fc-front-mastered-badge').classList.toggle('hidden', !isMastered);
+
+      const bmBtn = document.getElementById('fc-front-bookmark');
+      bmBtn.textContent = isBookmarked ? '★' : '☆';
+      bmBtn.classList.toggle('text-amber-500', isBookmarked);
+      bmBtn.classList.toggle('text-muted', !isBookmarked);
+
+      document.getElementById('fc-front-kana').textContent =
+        fcShowKana && word.kana !== word.kanji ? word.kana : '';
+      document.getElementById('fc-front-kanji').textContent = word.kanji;
+
+      // Back face
+      document.getElementById('fc-back-kanji').textContent = word.kanji;
+      document.getElementById('fc-back-kana').textContent = word.kana !== word.kanji ? `（${word.kana}）` : '';
+      document.getElementById('fc-back-meaning').textContent = word.meaning;
+
+      const verbBox = document.getElementById('fc-back-verb-box');
+      if (word.pos === '動詞' && word.verbGroup) {
+        verbBox.classList.remove('hidden');
+        const badge = document.getElementById('fc-back-verb-badge');
+        badge.textContent = `${word.verbGroup}動詞`;
+        badge.className = `px-2.5 py-0.5 rounded-lg text-xs font-bold border ${getVerbBadgeClass(word.verbGroup)}`;
+        document.getElementById('fc-back-tricky-badge').classList.toggle('hidden', !word.isTricky);
+
+        const conj = word.conjugations || conjugateVerb(word.kanji, word.kana, word.verbGroup) || {};
+        document.getElementById('fc-conj-masu').textContent = conj.masu || '—';
+        document.getElementById('fc-conj-te').textContent = conj.te || '—';
+        document.getElementById('fc-conj-nai').textContent = conj.nai || '—';
+        document.getElementById('fc-back-hint').textContent = word.hint || '';
+      } else {
+        verbBox.classList.add('hidden');
+      }
+
+      const exBox = document.getElementById('fc-ex-box');
+      if (word.example && word.example.jp) {
+        exBox.classList.remove('hidden');
+        document.getElementById('fc-ex-jp').textContent = word.example.jp;
+        document.getElementById('fc-ex-kana').textContent = word.example.kana || '';
+        document.getElementById('fc-ex-zh').textContent = word.example.zh || '';
+      } else {
+        exBox.classList.add('hidden');
+      }
+    }
+
+    function flipFlashcard(forceState) {
+      fcFlipped = typeof forceState === 'boolean' ? forceState : !fcFlipped;
+      document.getElementById('fc-card-inner').classList.toggle('is-flipped', fcFlipped);
+    }
+
+    function nextFlashcard() {
+      if (!fcList.length) return;
+      fcIndex = (fcIndex + 1) % fcList.length;
+      flipFlashcard(false);
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      if (!fcList.length) return;
+      fcIndex = (fcIndex - 1 + fcList.length) % fcList.length;
+      flipFlashcard(false);
+      renderFlashcard();
+    }
+
+    function shuffleFlashcards() {
+      for (let i = fcList.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [fcList[i], fcList[j]] = [fcList[j], fcList[i]];
+      }
+      fcIndex = 0;
+      flipFlashcard(false);
+      renderFlashcard();
+      showToast('已隨機洗牌 🔀');
+    }
+
+    function toggleMastered(wordId, forceVal) {
+      const idx = appState.mastered.indexOf(wordId);
+      const shouldMaster = typeof forceVal === 'boolean' ? forceVal : idx === -1;
+      if (shouldMaster && idx === -1) appState.mastered.push(wordId);
+      if (!shouldMaster && idx !== -1) appState.mastered.splice(idx, 1);
+      saveState();
+    }
+
+    function toggleBookmark(wordId) {
+      const idx = appState.bookmarked.indexOf(wordId);
+      if (idx === -1) {
+        appState.bookmarked.push(wordId);
+        showToast('已加入收藏 ★');
+      } else {
+        appState.bookmarked.splice(idx, 1);
+        showToast('已取消收藏');
+      }
+      saveState();
+    }
+
+    /*************************************************************************
+     * 6. TAB 2: VERB TYPE TRAINER LOGIC
+     *************************************************************************/
+    let verbMode = 'all';
+    let verbShowInfo = true;
+    let currentVerb = null;
+    let verbAnswered = false;
+
+    function updateVerbModeButtons() {
+      document.querySelectorAll('.verb-mode-btn').forEach((btn) => {
+        const isActive = btn.dataset.mode === verbMode;
+        btn.className = isActive
+          ? 'verb-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-[#2D2A26] text-white border-[#2D2A26]'
+          : 'verb-mode-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition bg-[#FAF8F5] text-ink border-line hover:bg-stone-100';
+      });
+    }
+
+    function updateVerbStatsUI() {
+      const { total, correct, streak, weakCounts } = appState.verbStats;
+      const acc = total ? Math.round((correct / total) * 100) : 0;
+      const weakNum = Object.values(weakCounts || {}).filter((v) => v > 0).length;
+      document.getElementById('verb-stat-streak').textContent = streak;
+      document.getElementById('verb-stat-acc').textContent = acc;
+      document.getElementById('verb-stat-weak').textContent = weakNum;
+    }
+
+    function pickNextVerb() {
+      const verbs = getAllWords().filter((w) => w.pos === '動詞' && w.verbGroup);
+      let pool = verbs;
+
+      if (verbMode === 'N5' || verbMode === 'N4') {
+        pool = verbs.filter((v) => v.level === verbMode);
+      } else if (verbMode === 'tricky') {
+        const trickyList = verbs.filter((v) => v.isTricky);
+        const ichidanList = verbs.filter((v) => v.verbGroup === '一段');
+        pool = [...trickyList, ...trickyList, ...ichidanList.slice(0, trickyList.length)];
+      }
+
+      if (!pool.length) pool = verbs;
+      if (!pool.length) return;
+
+      // Weighted selection: weak verbs appear more frequently
+      const weighted = [];
+      pool.forEach((v) => {
+        const wrong = appState.verbStats.weakCounts[v.id] || 0;
+        const weight = 1 + Math.min(wrong * 2, 6);
+        for (let i = 0; i < weight; i++) weighted.push(v);
+      });
+
+      let next = weighted[Math.floor(Math.random() * weighted.length)];
+      if (currentVerb && pool.length > 1 && next.id === currentVerb.id) {
+        next = pool[(pool.findIndex((v) => v.id === currentVerb.id) + 1) % pool.length];
+      }
+
+      currentVerb = next;
+      verbAnswered = false;
+      renderVerbQuestion();
+    }
+
+    function renderVerbQuestion() {
+      if (!currentVerb) return;
+      const isWeak = (appState.verbStats.weakCounts[currentVerb.id] || 0) > 0;
+
+      document.getElementById('verb-q-level').textContent = currentVerb.level;
+      document.getElementById('verb-q-weak-tag').classList.toggle('hidden', !isWeak);
+      document.getElementById('verb-q-kanji').textContent = currentVerb.kanji;
+      document.getElementById('verb-q-kana').textContent =
+        verbShowInfo && currentVerb.kana !== currentVerb.kanji ? currentVerb.kana : '';
+      document.getElementById('verb-q-meaning').textContent =
+        verbShowInfo ? currentVerb.meaning : '';
+
+      document.getElementById('verb-feedback').classList.add('hidden');
+      document.querySelectorAll('.verb-choice-btn').forEach((btn) => {
+        btn.disabled = false;
+        btn.classList.remove('opacity-50', 'ring-2', 'ring-emerald-500', 'ring-rose-500');
+      });
+    }
+
+    function handleVerbAnswer(selectedGroup) {
+      if (verbAnswered || !currentVerb) return;
+      verbAnswered = true;
+
+      const isCorrect = selectedGroup === currentVerb.verbGroup;
+      appState.verbStats.total += 1;
+
+      if (isCorrect) {
+        appState.verbStats.correct += 1;
+        appState.verbStats.streak += 1;
+        if (appState.verbStats.streak > appState.verbStats.bestStreak) {
+          appState.verbStats.bestStreak = appState.verbStats.streak;
+        }
+        if (appState.verbStats.weakCounts[currentVerb.id] > 0) {
+          appState.verbStats.weakCounts[currentVerb.id] -= 1;
+          if (appState.verbStats.weakCounts[currentVerb.id] <= 0) {
+            delete appState.verbStats.weakCounts[currentVerb.id];
+          }
+        }
+      } else {
+        appState.verbStats.streak = 0;
+        appState.verbStats.weakCounts[currentVerb.id] =
+          (appState.verbStats.weakCounts[currentVerb.id] || 0) + 1;
+      }
+
+      saveState();
+      updateVerbStatsUI();
+
+      // Highlight buttons
+      document.querySelectorAll('.verb-choice-btn').forEach((btn) => {
+        btn.disabled = true;
+        const g = btn.dataset.group;
+        if (g === currentVerb.verbGroup) {
+          btn.classList.add('ring-2', 'ring-emerald-500');
+        } else if (g === selectedGroup && !isCorrect) {
+          btn.classList.add('ring-2', 'ring-rose-500');
+        } else {
+          btn.classList.add('opacity-50');
+        }
+      });
+
+      // Reveal kana & meaning after answer
+      document.getElementById('verb-q-kana').textContent =
+        currentVerb.kana !== currentVerb.kanji ? currentVerb.kana : '';
+      document.getElementById('verb-q-meaning').textContent = currentVerb.meaning;
+
+      const fb = document.getElementById('verb-feedback');
+      fb.classList.remove('hidden', 'bg-emerald-50/70', 'border-emerald-200', 'bg-rose-50/70', 'border-rose-200');
+      fb.classList.add(
+        isCorrect ? 'bg-emerald-50/70' : 'bg-rose-50/70',
+        isCorrect ? 'border-emerald-200' : 'border-rose-200'
+      );
+
+      const title = document.getElementById('verb-fb-title');
+      title.textContent = isCorrect ? '✓ 答對了！' : `✕ 答錯囉，正確答案是「${currentVerb.verbGroup}動詞」`;
+      title.className = isCorrect ? 'font-bold text-base text-emerald-700' : 'font-bold text-base text-rose-700';
+
+      const gBadge = document.getElementById('verb-fb-group-badge');
+      gBadge.textContent = `${currentVerb.verbGroup}動詞`;
+      gBadge.className = `px-2.5 py-0.5 rounded-lg text-xs font-bold border ${getVerbBadgeClass(currentVerb.verbGroup)}`;
+      document.getElementById('verb-fb-tricky-badge').classList.toggle('hidden', !currentVerb.isTricky);
+
+      const conj = currentVerb.conjugations || conjugateVerb(currentVerb.kanji, currentVerb.kana, currentVerb.verbGroup) || {};
+      document.getElementById('verb-fb-explain').textContent = currentVerb.hint || '';
+      document.getElementById('verb-fb-masu').textContent = conj.masu || '—';
+      document.getElementById('verb-fb-te').textContent = conj.te || '—';
+      document.getElementById('verb-fb-nai').textContent = conj.nai || '—';
+    }
+
+    function renderCheatSheetTrickyList() {
+      const container = document.getElementById('cheatsheet-tricky-list');
+      if (!container) return;
+      const trickyVerbs = getAllWords().filter((w) => w.pos === '動詞' && w.isTricky);
+      container.innerHTML = trickyVerbs.map((v) => `
+        <button type="button" data-speak="${escapeHtml(v.kana)}" class="px-2.5 py-1.5 rounded-xl bg-white border border-orange-200 hover:bg-orange-100/60 text-xs transition flex items-center gap-1.5">
+          <span class="font-jp font-bold text-ink">${escapeHtml(v.kanji)}</span>
+          <span class="font-jp text-muted">(${escapeHtml(v.kana)})</span>
+          <span class="text-orange-800">${escapeHtml(v.meaning)}</span>
+        </button>
+      `).join('');
+    }
+
+    /*************************************************************************
+     * 7. TAB 3: VOCABULARY QUIZ LOGIC
+     *************************************************************************/
+    let quizLevel = 'all';
+    let quizDir = 'jp2zh';
+    let quizQuestions = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizMissed = [];
+    let quizAnswered = false;
+
+    function updateQuizSetupUI() {
+      document.querySelectorAll('.quiz-level-btn').forEach((btn) => {
+        const active = btn.dataset.qlevel === quizLevel;
+        btn.className = active
+          ? 'quiz-level-btn py-2.5 rounded-xl border text-sm font-semibold transition bg-[#2D2A26] text-white border-[#2D2A26]'
+          : 'quiz-level-btn py-2.5 rounded-xl border text-sm font-semibold transition bg-[#FAF8F5] text-ink border-line hover:bg-stone-100';
+      });
+      document.querySelectorAll('.quiz-dir-btn').forEach((btn) => {
+        const active = btn.dataset.qdir === quizDir;
+        btn.className = active
+          ? 'quiz-dir-btn py-2.5 rounded-xl border text-sm font-semibold transition bg-[#2D2A26] text-white border-[#2D2A26]'
+          : 'quiz-dir-btn py-2.5 rounded-xl border text-sm font-semibold transition bg-[#FAF8F5] text-ink border-line hover:bg-stone-100';
+      });
+    }
+
+    function startQuiz() {
+      const pos = document.getElementById('quiz-pos-filter').value;
+      const pool = getAllWords().filter((w) => {
+        if (quizLevel !== 'all' && w.level !== quizLevel) return false;
+        if (pos !== 'all' && w.pos !== pos) return false;
+        return true;
+      });
+
+      if (pool.length < 4) {
+        showToast('符合條件的單字不足 4 個，請擴大篩選範圍');
+        return;
+      }
+
+      const shuffled = [...pool].sort(() => Math.random() - 0.5);
+      const count = Math.min(10, shuffled.length);
+      quizQuestions = shuffled.slice(0, count).map((target) => {
+        const distractors = pool
+          .filter((w) => w.id !== target.id && w.meaning !== target.meaning)
+          .sort(() => Math.random() - 0.5)
+          .slice(0, 3);
+        const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+        return { target, options };
+      });
+
+      quizIndex = 0;
+      quizScore = 0;
+      quizMissed = [];
+
+      document.getElementById('quiz-setup').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.add('hidden');
+      document.getElementById('quiz-active').classList.remove('hidden');
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[quizIndex];
+      quizAnswered = false;
+
+      document.getElementById('quiz-progress-text').textContent = `第 ${quizIndex + 1} / ${quizQuestions.length} 題`;
+      document.getElementById('quiz-score-live').textContent = quizScore;
+      document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+
+      document.getElementById('quiz-q-level').textContent = q.target.level;
+      document.getElementById('quiz-q-pos').textContent =
+        q.target.pos === '動詞' && q.target.verbGroup ? `${q.target.pos}・${q.target.verbGroup}` : q.target.pos;
+
+      if (quizDir === 'jp2zh') {
+        document.getElementById('quiz-q-prompt').textContent = q.target.kanji;
+        document.getElementById('quiz-q-sub').textContent = q.target.kana !== q.target.kanji ? q.target.kana : '';
+        document.getElementById('quiz-q-speak').classList.remove('hidden');
+      } else {
+        document.getElementById('quiz-q-prompt').textContent = q.target.meaning;
+        document.getElementById('quiz-q-sub').textContent = '';
+        document.getElementById('quiz-q-speak').classList.add('hidden');
+      }
+
+      document.getElementById('quiz-next-wrap').classList.add('hidden');
+      const optBox = document.getElementById('quiz-options');
+      optBox.innerHTML = q.options.map((opt) => {
+        const mainText = quizDir === 'jp2zh' ? opt.meaning : opt.kanji;
+        const subText = quizDir === 'zh2jp' && opt.kana !== opt.kanji ? opt.kana : '';
+        return `
+          <button type="button" data-opt-id="${escapeHtml(opt.id)}" class="quiz-opt-btn p-4 rounded-2xl border border-line bg-[#FAF8F5] hover:bg-stone-100 text-left transition">
+            <div class="${quizDir === 'zh2jp' ? 'font-jp text-lg' : 'text-base'} font-bold text-ink">${escapeHtml(mainText)}</div>
+            ${subText ? `<div class="font-jp text-xs text-muted mt-0.5">${escapeHtml(subText)}</div>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleQuizAnswer(selectedId, btnEl) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const q = quizQuestions[quizIndex];
+      const isCorrect = selectedId === q.target.id;
+
+      if (isCorrect) {
+        quizScore += 1;
+      } else {
+        quizMissed.push(q.target);
+      }
+
+      document.getElementById('quiz-score-live').textContent = quizScore;
+      document.getElementById('quiz-q-speak').classList.remove('hidden');
+
+      document.querySelectorAll('.quiz-opt-btn').forEach((btn) => {
+        btn.disabled = true;
+        const oid = btn.dataset.optId;
+        if (oid === q.target.id) {
+          btn.classList.remove('bg-[#FAF8F5]', 'border-line');
+          btn.classList.add('bg-emerald-50', 'border-emerald-400', 'ring-2', 'ring-emerald-400');
+        } else if (btn === btnEl && !isCorrect) {
+          btn.classList.remove('bg-[#FAF8F5]', 'border-line');
+          btn.classList.add('bg-rose-50', 'border-rose-400', 'ring-2', 'ring-rose-400');
+        } else {
+          btn.classList.add('opacity-55');
+        }
+      });
+
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.textContent = quizIndex + 1 >= quizQuestions.length ? '查看測驗結果 →' : '下一題 →';
+      document.getElementById('quiz-next-wrap').classList.remove('hidden');
+    }
+
+    function showQuizSummary() {
+      document.getElementById('quiz-active').classList.add('hidden');
+      document.getElementById('quiz-summary').classList.remove('hidden');
+
+      const total = quizQuestions.length;
+      const ratio = total ? quizScore / total : 0;
+      document.getElementById('quiz-result-emoji').textContent = ratio === 1 ? '🏆' : ratio >= 0.7 ? '🎉' : '💪';
+      document.getElementById('quiz-final-score').textContent = quizScore;
+      document.getElementById('quiz-final-total').textContent = total;
+
+      const missedSec = document.getElementById('quiz-missed-section');
+      const missedList = document.getElementById('quiz-missed-list');
+
+      if (!quizMissed.length) {
+        missedSec.classList.add('hidden');
+      } else {
+        missedSec.classList.remove('hidden');
+        missedList.innerHTML = quizMissed.map((w) => {
+          const isBm = appState.bookmarked.includes(w.id);
+          return `
+            <div class="p-3.5 rounded-2xl bg-[#FAF8F5] border border-line flex items-center justify-between gap-3">
+              <div>
+                <div class="flex items-baseline gap-2 flex-wrap">
+                  <span class="font-jp font-bold text-ink">${escapeHtml(w.kanji)}</span>
+                  ${w.kana !== w.kanji ? `<span class="font-jp text-xs text-muted">${escapeHtml(w.kana)}</span>` : ''}
+                  ${w.verbGroup ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${getVerbBadgeClass(w.verbGroup)}">${escapeHtml(w.verbGroup)}</span>` : ''}
+                </div>
+                <div class="text-xs sm:text-sm text-stone-700 mt-0.5">${escapeHtml(w.meaning)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-action="speak" data-kana="${escapeHtml(w.kana)}" class="w-8 h-8 rounded-lg bg-white border border-line hover:bg-stone-100 flex items-center justify-center text-xs">🔊</button>
+                <button type="button" data-action="bookmark" data-id="${escapeHtml(w.id)}" class="w-8 h-8 rounded-lg bg-white border border-line hover:bg-amber-50 flex items-center justify-center text-sm ${isBm ? 'text-amber-500' : 'text-muted'}">${isBm ? '★' : '☆'}</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    /*************************************************************************
+     * 8. TAB 4: WORD LIST & PROGRESS DASHBOARD
+     *************************************************************************/
+    function updateDashboardStats() {
+      const all = getAllWords();
+      const masteredSet = new Set(appState.mastered);
+
+      const n5All = all.filter((w) => w.level === 'N5');
+      const n5M = n5All.filter((w) => masteredSet.has(w.id)).length;
+      const n5Pct = n5All.length ? Math.round((n5M / n5All.length) * 100) : 0;
+      document.getElementById('stat-n5-text').textContent = `${n5M} / ${n5All.length}`;
+      document.getElementById('stat-n5-bar').style.width = `${n5Pct}%`;
+
+      const n4All = all.filter((w) => w.level === 'N4');
+      const n4M = n4All.filter((w) => masteredSet.has(w.id)).length;
+      const n4Pct = n4All.length ? Math.round((n4M / n4All.length) * 100) : 0;
+      document.getElementById('stat-n4-text').textContent = `${n4M} / ${n4All.length}`;
+      document.getElementById('stat-n4-bar').style.width = `${n4Pct}%`;
+
+      const { total, correct, bestStreak } = appState.verbStats;
+      document.getElementById('stat-verb-acc').textContent = total ? Math.round((correct / total) * 100) : 0;
+      document.getElementById('stat-verb-total').textContent = total;
+      document.getElementById('stat-verb-best').textContent = bestStreak;
+    }
+
+    function renderWordListTab() {
+      updateDashboardStats();
+
+      const query = (document.getElementById('wl-search').value || '').trim().toLowerCase();
+      const level = document.getElementById('wl-filter-level').value;
+      const pos = document.getElementById('wl-filter-pos').value;
+      const vgroup = document.getElementById('wl-filter-vgroup').value;
+      const onlyBm = document.getElementById('wl-filter-bookmarked').checked;
+
+      const masteredSet = new Set(appState.mastered);
+      const bookmarkedSet = new Set(appState.bookmarked);
+
+      const filtered = getAllWords().filter((w) => {
+        if (level !== 'all' && w.level !== level) return false;
+        if (pos !== 'all' && w.pos !== pos) return false;
+        if (vgroup !== 'all') {
+          if (w.pos !== '動詞') return false;
+          if (vgroup === 'tricky') {
+            if (!w.isTricky) return false;
+          } else if (w.verbGroup !== vgroup) {
+            return false;
+          }
+        }
+        if (onlyBm && !bookmarkedSet.has(w.id)) return false;
+        if (query) {
+          const hay = `${w.kanji} ${w.kana} ${w.meaning}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('wl-result-count').textContent = `共 ${filtered.length} 筆`;
+      const grid = document.getElementById('wl-grid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-2xl border border-line p-8 text-center text-sm text-muted">
+            找不到符合條件的單字。
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((w) => {
+        const isM = masteredSet.has(w.id);
+        const isBm = bookmarkedSet.has(w.id);
+        const isCustom = String(w.id).startsWith('custom_');
+        const conj = w.pos === '動詞' && w.verbGroup
+          ? (w.conjugations || conjugateVerb(w.kanji, w.kana, w.verbGroup))
+          : null;
+
+        return `
+          <div class="bg-white rounded-2xl border ${isM ? 'border-emerald-200 bg-emerald-50/20' : 'border-line'} p-4 shadow-xs flex flex-col justify-between gap-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-stone-100 text-stone-700 border border-stone-200">${escapeHtml(w.level)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-[10px] font-medium bg-[#FAF8F5] text-muted border border-line">${escapeHtml(w.pos)}</span>
+                  ${w.verbGroup ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold border ${getVerbBadgeClass(w.verbGroup)}">${escapeHtml(w.verbGroup)}</span>` : ''}
+                  ${w.isTricky ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-orange-50 text-orange-700 border border-orange-200">⚠️ 易混淆</span>` : ''}
+                </div>
+                <div class="flex items-baseline gap-2 flex-wrap pt-0.5">
+                  <span class="font-jp text-lg font-bold text-ink">${escapeHtml(w.kanji)}</span>
+                  ${w.kana !== w.kanji ? `<span class="font-jp text-xs text-muted">${escapeHtml(w.kana)}</span>` : ''}
+                </div>
+                <div class="text-sm font-medium text-indigo-900">${escapeHtml(w.meaning)}</div>
+              </div>
+
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-wl-action="speak" data-kana="${escapeHtml(w.kana)}" title="發音" class="w-8 h-8 rounded-lg bg-[#FAF8F5] hover:bg-stone-100 border border-line flex items-center justify-center text-xs transition">🔊</button>
+                <button type="button" data-wl-action="bookmark" data-id="${escapeHtml(w.id)}" title="收藏" class="w-8 h-8 rounded-lg bg-[#FAF8F5] hover:bg-amber-50 border border-line flex items-center justify-center text-sm transition ${isBm ? 'text-amber-500' : 'text-muted'}">${isBm ? '★' : '☆'}</button>
+                <button type="button" data-wl-action="master" data-id="${escapeHtml(w.id)}" title="切換熟記狀態" class="w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-bold transition ${isM ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-[#FAF8F5] text-muted border-line hover:bg-emerald-50'}">✓</button>
+                ${isCustom ? `<button type="button" data-wl-action="delete" data-id="${escapeHtml(w.id)}" title="刪除自訂單字" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 flex items-center justify-center text-xs transition">🗑️</button>` : ''}
+              </div>
+            </div>
+
+            ${conj ? `
+              <div class="text-[11px] font-jp text-muted bg-[#FAF8F5] rounded-xl px-3 py-1.5 border border-line/70 flex flex-wrap gap-x-3 gap-y-0.5">
+                <span>ます：${escapeHtml(conj.masu)}</span>
+                <span>て：${escapeHtml(conj.te)}</span>
+                <span>ない：${escapeHtml(conj.nai)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    /*************************************************************************
+     * 9. MODALS & INITIALIZATION
+     *************************************************************************/
+    function openAddModal() {
+      const form = document.getElementById('add-word-form');
+      form.reset();
+      document.getElementById('add-word-verb-fields').classList.remove('hidden');
+      document.getElementById('add-word-modal').classList.remove('hidden');
+    }
+
+    function closeAddModal() {
+      document.getElementById('add-word-modal').classList.add('hidden');
+    }
+
+    function openDriveModal() {
+      document.getElementById('drive-modal').classList.remove('hidden');
+    }
+
+    function closeDriveModal() {
+      document.getElementById('drive-modal').classList.add('hidden');
+    }
+
+    function initApp() {
+      // Navigation tabs
+      document.querySelectorAll('.nav-tab-btn, .mobile-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Flashcards listeners
+      ['fc-filter-level', 'fc-filter-pos', 'fc-filter-vgroup', 'fc-filter-status'].forEach((id) => {
+        document.getElementById(id).addEventListener('change', () => rebuildFlashcardDeck(true));
+      });
+
+      document.getElementById('fc-reset-filters').addEventListener('click', () => {
+        document.getElementById('fc-filter-level').value = 'all';
+        document.getElementById('fc-filter-pos').value = 'all';
+        document.getElementById('fc-filter-vgroup').value = 'all';
+        document.getElementById('fc-filter-status').value = 'all';
+        rebuildFlashcardDeck(true);
+      });
+
+      document.getElementById('fc-toggle-kana').addEventListener('click', () => {
+        fcShowKana = !fcShowKana;
+        document.getElementById('fc-kana-icon').textContent = fcShowKana ? '👁️' : '🙈';
+        document.getElementById('fc-kana-label').textContent = fcShowKana ? '顯示假名' : '隱藏假名';
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-shuffle-btn').addEventListener('click', shuffleFlashcards);
+      document.getElementById('fc-flip-btn').addEventListener('click', () => flipFlashcard());
+      document.getElementById('fc-prev-btn').addEventListener('click', prevFlashcard);
+      document.getElementById('fc-next-btn').addEventListener('click', nextFlashcard);
+
+      document.getElementById('fc-card-inner').addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        flipFlashcard();
+      });
+
+      document.getElementById('fc-front-speak').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (fcList[fcIndex]) speakJapanese(fcList[fcIndex].kana);
+      });
+      document.getElementById('fc-back-speak').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (fcList[fcIndex]) speakJapanese(fcList[fcIndex].kana);
+      });
+      document.getElementById('fc-ex-speak').addEventListener('click', (e) => {
+        e.stopPropagation();
+        const ex = fcList[fcIndex]?.example?.jp;
+        if (ex) speakJapanese(ex);
+      });
+      document.getElementById('fc-front-bookmark').addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!fcList[fcIndex]) return;
+        toggleBookmark(fcList[fcIndex].id);
+        renderFlashcard();
+      });
+
+      document.getElementById('fc-btn-mastered').addEventListener('click', () => {
+        if (!fcList[fcIndex]) return;
+        toggleMastered(fcList[fcIndex].id, true);
+        showToast('已標記為熟記 ✓');
+        if (document.getElementById('fc-filter-status').value === 'unmastered') {
+          rebuildFlashcardDeck(false);
+        } else {
+          nextFlashcard();
+        }
+      });
+
+      document.getElementById('fc-btn-unfamiliar').addEventListener('click', () => {
+        if (!fcList[fcIndex]) return;
+        toggleMastered(fcList[fcIndex].id, false);
+        showToast('已加入稍後複習 🔄');
+        if (document.getElementById('fc-filter-status').value === 'mastered') {
+          rebuildFlashcardDeck(false);
+        } else {
+          nextFlashcard();
+        }
+      });
+
+      // Keyboard shortcuts on Flashcards tab
+      document.addEventListener('keydown', (e) => {
+        if (activeTab !== 'flashcards') return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          flipFlashcard();
+        } else if (e.code === 'ArrowRight') {
+          nextFlashcard();
+        } else if (e.code === 'ArrowLeft') {
+          prevFlashcard();
+        }
+      });
+
+      // Verb Trainer listeners
+      document.querySelectorAll('.verb-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          verbMode = btn.dataset.mode;
+          updateVerbModeButtons();
+          pickNextVerb();
+        });
+      });
+
+      document.getElementById('verb-toggle-hint-info').addEventListener('click', (e) => {
+        verbShowInfo = !verbShowInfo;
+        e.currentTarget.textContent = verbShowInfo ? '👁️ 顯示假名與中文' : '🙈 隱藏假名與中文';
+        renderVerbQuestion();
+      });
+
+      document.getElementById('verb-q-speak').addEventListener('click', () => {
+        if (currentVerb) speakJapanese(currentVerb.kana);
+      });
+
+      document.querySelectorAll('.verb-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleVerbAnswer(btn.dataset.group));
+      });
+
+      document.getElementById('verb-next-btn').addEventListener('click', pickNextVerb);
+
+      document.getElementById('cheatsheet-toggle').addEventListener('click', () => {
+        const body = document.getElementById('cheatsheet-body');
+        const arrow = document.getElementById('cheatsheet-arrow');
+        const hidden = body.classList.toggle('hidden');
+        arrow.style.transform = hidden ? '' : 'rotate(180deg)';
+      });
+
+      document.getElementById('cheatsheet-tricky-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-speak]');
+        if (btn) speakJapanese(btn.dataset.speak);
+      });
+
+      // Quiz listeners
+      document.querySelectorAll('.quiz-level-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          quizLevel = btn.dataset.qlevel;
+          updateQuizSetupUI();
+        });
+      });
+      document.querySelectorAll('.quiz-dir-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          quizDir = btn.dataset.qdir;
+          updateQuizSetupUI();
+        });
+      });
+      document.getElementById('quiz-start-btn').addEventListener('click', startQuiz);
+      document.getElementById('quiz-retry-btn').addEventListener('click', startQuiz);
+      document.getElementById('quiz-back-setup-btn').addEventListener('click', () => {
+        document.getElementById('quiz-summary').classList.add('hidden');
+        document.getElementById('quiz-setup').classList.remove('hidden');
+      });
+      document.getElementById('quiz-q-speak').addEventListener('click', () => {
+        const q = quizQuestions[quizIndex];
+        if (q) speakJapanese(q.target.kana);
+      });
+      document.getElementById('quiz-options').addEventListener('click', (e) => {
+        const btn = e.target.closest('.quiz-opt-btn');
+        if (btn) handleQuizAnswer(btn.dataset.optId, btn);
+      });
+      document.getElementById('quiz-next-btn').addEventListener('click', () => {
+        if (quizIndex + 1 >= quizQuestions.length) {
+          showQuizSummary();
+        } else {
+          quizIndex += 1;
+          renderQuizQuestion();
+        }
+      });
+      document.getElementById('quiz-missed-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        if (btn.dataset.action === 'speak') speakJapanese(btn.dataset.kana);
+        if (btn.dataset.action === 'bookmark') {
+          toggleBookmark(btn.dataset.id);
+          showQuizSummary();
+        }
+      });
+
+      // Word List listeners
+      ['wl-search', 'wl-filter-level', 'wl-filter-pos', 'wl-filter-vgroup', 'wl-filter-bookmarked'].forEach((id) => {
+        const ev = id === 'wl-search' ? 'input' : 'change';
+        document.getElementById(id).addEventListener(ev, renderWordListTab);
+      });
+
+      document.getElementById('wl-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-wl-action]');
+        if (!btn) return;
+        const action = btn.dataset.wlAction;
+        if (action === 'speak') {
+          speakJapanese(btn.dataset.kana);
+        } else if (action === 'bookmark') {
+          toggleBookmark(btn.dataset.id);
+          renderWordListTab();
+        } else if (action === 'master') {
+          toggleMastered(btn.dataset.id);
+          renderWordListTab();
+        } else if (action === 'delete') {
+          appState.customWords = appState.customWords.filter((w) => w.id !== btn.dataset.id);
+          appState.mastered = appState.mastered.filter((id) => id !== btn.dataset.id);
+          appState.bookmarked = appState.bookmarked.filter((id) => id !== btn.dataset.id);
+          saveState();
+          renderWordListTab();
+          renderCheatSheetTrickyList();
+          showToast('已刪除自訂單字');
+        }
+      });
+
+      // Modals open/close
+      document.getElementById('open-add-modal-btn').addEventListener('click', openAddModal);
+      document.getElementById('close-add-modal-btn').addEventListener('click', closeAddModal);
+      document.getElementById('cancel-add-modal-btn').addEventListener('click', closeAddModal);
+      document.getElementById('add-word-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'add-word-modal') closeAddModal();
+      });
+
+      document.getElementById('sync-status-pill').addEventListener('click', openDriveModal);
+      document.getElementById('close-drive-modal-btn').addEventListener('click', closeDriveModal);
+      document.getElementById('drive-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'drive-modal') closeDriveModal();
+      });
+
+      document.getElementById('sync-tab-gas').addEventListener('click', () => switchSyncTab('gas'));
+      document.getElementById('sync-tab-oauth').addEventListener('click', () => switchSyncTab('oauth'));
+      document.getElementById('gas-connect-btn').addEventListener('click', connectGas);
+      document.getElementById('gas-sync-now-btn').addEventListener('click', () => syncWithGas(true));
+      document.getElementById('gas-disconnect-btn').addEventListener('click', disconnectGas);
+
+      document.getElementById('gas-copy-script-btn').addEventListener('click', () => {
+        const code = document.getElementById('gas-script-code')?.textContent || '';
+        if (!code) return;
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = code;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('已複製 Apps Script 程式碼 📋');
+        } catch {
+          showToast('複製失敗，請手動選取複製');
+        }
+      });
+
+      document.getElementById('drive-connect-btn').addEventListener('click', connectGoogleDrive);
+      document.getElementById('drive-sync-now-btn').addEventListener('click', loadOrInitDriveProgress);
+      document.getElementById('drive-disconnect-btn').addEventListener('click', disconnectGoogleDrive);
+
+      document.getElementById('drive-copy-origin-btn').addEventListener('click', () => {
+        const originText = document.getElementById('drive-origin-text')?.textContent || '';
+        if (!originText) return;
+        try {
+          const tempInput = document.createElement('textarea');
+          tempInput.value = originText;
+          tempInput.style.position = 'fixed';
+          tempInput.style.opacity = '0';
+          document.body.appendChild(tempInput);
+          tempInput.select();
+          document.execCommand('copy');
+          document.body.removeChild(tempInput);
+          showToast('已複製目前網域 📋');
+        } catch {
+          showToast('複製失敗，請手動選取複製');
+        }
+      });
+
+      document.getElementById('drive-folder-id-input').addEventListener('change', (e) => {
+        const folderId = parseDriveFolderId(e.target.value);
+        e.target.value = folderId;
+        localStorage.setItem(DRIVE_FOLDER_ID_KEY, folderId);
+        updateFolderLinkUI(folderId);
+        driveFileId = null;
+      });
+
+      document.getElementById('backup-export-btn').addEventListener('click', exportBackupJson);
+      document.getElementById('backup-import-btn').addEventListener('click', () => {
+        document.getElementById('backup-import-file').click();
+      });
+      document.getElementById('backup-import-file').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (file) importBackupJson(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('add-word-pos').addEventListener('change', (e) => {
+        document.getElementById('add-word-verb-fields').classList.toggle('hidden', e.target.value !== '動詞');
+      });
+
+      document.getElementById('add-word-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        const pos = fd.get('pos');
+        const newWord = {
+          id: 'custom_' + Date.now(),
+          kanji: fd.get('kanji').trim(),
+          kana: fd.get('kana').trim(),
+          meaning: fd.get('meaning').trim(),
+          level: fd.get('level'),
+          pos,
+          example: {
+            jp: fd.get('exJp').trim(),
+            kana: fd.get('exKana').trim(),
+            zh: fd.get('exZh').trim()
+          }
+        };
+
+        if (pos === '動詞') {
+          newWord.verbGroup = fd.get('verbGroup');
+          newWord.isTricky = fd.get('isTricky') === 'on';
+          const autoConj = conjugateVerb(newWord.kanji, newWord.kana, newWord.verbGroup);
+          newWord.conjugations = {
+            masu: fd.get('masu').trim() || autoConj?.masu || '',
+            te: fd.get('te').trim() || autoConj?.te || '',
+            nai: fd.get('nai').trim() || autoConj?.nai || ''
+          };
+          newWord.hint = fd.get('hint').trim() || buildVerbHint(
+            newWord.kanji, newWord.kana, newWord.verbGroup, newWord.isTricky, newWord.conjugations
+          );
+        }
+
+        appState.customWords.unshift(newWord);
+        saveState();
+        closeAddModal();
+        renderWordListTab();
+        renderCheatSheetTrickyList();
+        showToast('已新增自訂單字 ✨');
+      });
+
+      // Preload voices for Web Speech API
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+      }
+
+      // Initial render
+      updateHeaderProgress();
+      updateQuizSetupUI();
+      renderCheatSheetTrickyList();
+      pickNextVerb();
+      switchTab('flashcards');
+
+      // Initialize Google Drive sync UI
+      initGoogleDriveUI();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
